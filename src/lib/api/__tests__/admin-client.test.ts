@@ -1,0 +1,86 @@
+// @vitest-environment node
+// Server code: in jsdom the env module would treat it as browser code.
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { http } from "msw";
+import { server } from "@/tests/mocks/node";
+import { problem } from "@/tests/mocks/handlers";
+import { adminUserSchema } from "../admin-auth.schema";
+import { adminRequest } from "../admin-client";
+
+let logins: number;
+
+beforeEach(() => {
+  // Fresh process: no session kept from another test
+  delete (globalThis as { consoleAdminSession?: unknown }).consoleAdminSession;
+  vi.spyOn(console, "info").mockImplementation(() => {});
+  logins = 0;
+  server.events.on("request:start", ({ request }) => {
+    if (request.url.endsWith("/admin/auth/login/verify")) logins += 1;
+  });
+});
+
+afterEach(() => {
+  server.events.removeAllListeners();
+  vi.restoreAllMocks();
+});
+
+describe("adminRequest", () => {
+  it("calls the admin API as the service admin", async () => {
+    const { data } = await adminRequest({ path: "admin/auth/me", schema: adminUserSchema });
+
+    expect(data).toMatchObject({ email: "consola@topronto.ao", adminRole: "SUPER_ADMIN" });
+    expect(logins).toBe(1);
+  });
+
+  it("keeps the session between calls", async () => {
+    await adminRequest({ path: "admin/auth/me", schema: adminUserSchema });
+    await adminRequest({ path: "admin/auth/me", schema: adminUserSchema });
+
+    expect(logins).toBe(1);
+  });
+
+  it("starts a new session and repeats the call once when the backend ended it (401)", async () => {
+    await adminRequest({ path: "admin/auth/me", schema: adminUserSchema });
+    server.use(
+      http.get(
+        "*/api/v1/admin/auth/me",
+        () => problem(401, "ADMIN_SESSION_EXPIRED", "Sessão expirada."),
+        {
+          once: true,
+        },
+      ),
+    );
+
+    const { data } = await adminRequest({ path: "admin/auth/me", schema: adminUserSchema });
+
+    expect(data.email).toBe("consola@topronto.ao");
+    expect(logins).toBe(2);
+  });
+
+  it("does not loop when the new session is refused too", async () => {
+    server.use(
+      http.get("*/api/v1/admin/auth/me", () => problem(401, "SESSION_REVOKED", "Sessão revogada.")),
+    );
+
+    await expect(
+      adminRequest({ path: "admin/auth/me", schema: adminUserSchema }),
+    ).rejects.toMatchObject({
+      status: 401,
+      code: "SESSION_REVOKED",
+    });
+    expect(logins).toBe(2);
+  });
+
+  it("passes other errors through without logging in again", async () => {
+    server.use(
+      http.get("*/api/v1/admin/auth/me", () => problem(403, "FORBIDDEN", "Sem permissão.")),
+    );
+
+    await expect(
+      adminRequest({ path: "admin/auth/me", schema: adminUserSchema }),
+    ).rejects.toMatchObject({
+      status: 403,
+    });
+    expect(logins).toBe(1);
+  });
+});

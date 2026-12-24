@@ -1,0 +1,10 @@
+.next/
+node_modules/
+public/
+coverage/
+test-results/
+playwright-report/
+pnpm-lock.yaml
+SKILL.md
+style-guide.md
+references/

@@ -1,0 +1,42 @@
+# Consola de integração na homologação (droplet da hml).
+#
+# No servidor, em /opt/toprontocarga-console:
+#   compose.yml     este ficheiro (copiado pelo pipeline)
+#   console.caddy   bloco do Caddy (copiado pelo pipeline; o deploy.sh instala-o)
+#   deploy.sh       script chamado pelo pipeline
+#   .env            criado à mão (ver deploy/README.md); nunca no repositório
+#
+# A consola entra na rede do backend (projeto toprontocarga-hml): fala com as APIs pelos nomes
+# dos serviços (http://admin-api:3005) e o Caddy do backend chega a ela como console:3000.
+# Não publica portas: só o Caddy, com basic_auth, a expõe.
+
+name: toprontocarga-console
+
+services:
+  console:
+    image: ${IMAGE_REPO:-ghcr.io/toprontocarga/toprontocarga-integration-console}:${IMAGE_TAG:-hml}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      ADMIN_API_URL: http://admin-api:3005
+      CUSTOMER_API_URL: http://customer-api:3002
+      DRIVER_API_URL: http://driver-api:3003
+      BUSINESS_API_URL: http://business-api:3004
+      API_MOCKING: disabled
+    networks:
+      hml:
+        aliases:
+          - console
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 384m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+networks:
+  hml:
+    external: true
+    name: toprontocarga-hml_default

@@ -1,0 +1,117 @@
+import "server-only";
+import { z } from "zod";
+import { env } from "@/lib/env";
+import { logger } from "@/lib/logger";
+import { ApiError } from "@/lib/api/errors";
+import { API_PREFIX, type ApiService } from "@/lib/api/services";
+
+const DEFAULT_TIMEOUT_MS = 10_000;
+
+export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+
+export interface ApiRequestOptions<T> {
+  service: ApiService;
+  /** Route after `/api/v1`, e.g. `admin/auth/me`. */
+  path: string;
+  method?: HttpMethod;
+  /** Sent as JSON. */
+  body?: unknown;
+  accessToken?: string;
+  /** Schema of the `data` field of the envelope. */
+  schema: z.ZodType<T>;
+  timeoutMs?: number;
+}
+
+export interface ApiResponse<T> {
+  data: T;
+  message: string;
+  status: number;
+}
+
+/** Error body of the backend (RFC 9457 problem+json from its global exception filter). */
+const problemSchema = z.object({
+  detail: z.string().optional(),
+  code: z.string().optional(),
+});
+
+const SERVICE_BASE_URL: Record<ApiService, () => string> = {
+  customer: () => env.CUSTOMER_API_URL,
+  driver: () => env.DRIVER_API_URL,
+  business: () => env.BUSINESS_API_URL,
+  admin: () => env.ADMIN_API_URL,
+};
+
+export function buildApiUrl(service: ApiService, path: string): string {
+  return `${SERVICE_BASE_URL[service]()}${API_PREFIX}/${path.replace(/^\/+/, "")}`;
+}
+
+function parseJson(text: string): unknown {
+  if (!text) return undefined;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The only place that calls the backend over HTTP. Adds the timeout and the bearer token, reads
+ * the `{ message, data }` envelope, validates `data` with the caller's schema and turns every
+ * failure into an `ApiError` with a Portuguese message.
+ */
+export async function apiRequest<T>(options: ApiRequestOptions<T>): Promise<ApiResponse<T>> {
+  const { service, path, method = "GET", body, accessToken, schema } = options;
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const details = { service, path };
+  // Outside the try: a configuration error must not look like an unreachable API
+  const url = buildApiUrl(service, path);
+
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(timeoutMs),
+      cache: "no-store",
+    });
+  } catch (error) {
+    const timedOut = error instanceof DOMException && error.name === "TimeoutError";
+    throw new ApiError(
+      timedOut
+        ? `A API ${service} não respondeu em ${Math.round(timeoutMs / 1000)} s.`
+        : `Não foi possível contactar a API ${service}.`,
+      { ...details, kind: timedOut ? "timeout" : "network" },
+      { cause: error },
+    );
+  }
+
+  const payload = parseJson(await response.text());
+
+  if (!response.ok) {
+    const problem = problemSchema.safeParse(payload);
+    const detail = problem.success ? problem.data.detail : undefined;
+    throw new ApiError(detail ?? `A API ${service} respondeu com o erro ${response.status}.`, {
+      ...details,
+      kind: "http",
+      status: response.status,
+      code: problem.success ? problem.data.code : undefined,
+    });
+  }
+
+  const envelope = z.object({ message: z.string().default(""), data: schema }).safeParse(payload);
+  if (!envelope.success) {
+    logger.error("Unexpected API response", envelope.error, { service, path });
+    throw new ApiError(`A API ${service} devolveu uma resposta inesperada.`, {
+      ...details,
+      kind: "invalid-response",
+      status: response.status,
+    });
+  }
+
+  return { data: envelope.data.data, message: envelope.data.message, status: response.status };
+}
