@@ -4,7 +4,7 @@ A consola corre no droplet da hml, ao lado do backend, e só existe em hml. Não
 
 | Peça                | Onde                                                                                                                   |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Container `console` | `/opt/toprontocarga-console` (projeto Compose `toprontocarga-console`), na rede `toprontocarga-hml_default` do backend |
+| Container `console` | `/opt/toprontocarga/console` (projeto Compose `toprontocarga-console`), na rede `toprontocarga-hml_default` do backend |
 | Domínio             | `consola.hml.toprontocarga.com`, servido pelo Caddy do backend com `basic_auth`                                        |
 | Site do Caddy       | `/opt/toprontocarga/caddy/sites/console.caddy`, instalado pelo `deploy.sh`                                             |
 | Utilizadores        | `/opt/toprontocarga/caddy/console-users.caddy`, criado à mão                                                           |
@@ -25,7 +25,7 @@ Passos:
 4. **`.env` da consola**, no servidor, como utilizador `deploy`:
 
    ```bash
-   mkdir -p /opt/toprontocarga-console && cd /opt/toprontocarga-console
+   mkdir -p /opt/toprontocarga/console && cd /opt/toprontocarga/console
    umask 077
    cat > .env <<'EOF'
    CONSOLE_ADMIN_EMAIL=...
@@ -60,7 +60,7 @@ A consola valida o env no arranque e termina se algum URL de API apontar para pr
 ## Rollback
 
 ```bash
-cd /opt/toprontocarga-console
+cd /opt/toprontocarga/console
 bash deploy.sh sha-1a2b3c4
 ```
 
