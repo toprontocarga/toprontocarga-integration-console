@@ -3,6 +3,7 @@ import { cleanup } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, vi } from "vitest";
 import { resetAdminBackend } from "./mocks/admin-backend";
 import { server } from "./mocks/node";
+import { resetSettingsBackend } from "./mocks/settings-backend";
 
 // Node >= 22 expõe um `localStorage` global nativo que, sem `--localstorage-file`,
 // é `undefined` e sobrepõe-se ao do jsdom. Garantimos um Storage em memória.
@@ -45,6 +46,7 @@ afterEach(() => {
   cleanup();
   server.resetHandlers();
   resetAdminBackend();
+  resetSettingsBackend();
   localStorage.clear();
   sessionStorage.clear();
 });
