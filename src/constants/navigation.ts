@@ -93,7 +93,13 @@ export const NAV_SECTIONS: readonly NavSection[] = [
       { key: "support", kind: "comingSoon", label: "Suporte", icon: Headset },
       { key: "disputes", kind: "comingSoon", label: "Disputas", icon: Scale },
       { key: "incidents", kind: "comingSoon", label: "Incidentes", icon: CircleAlert },
-      { key: "settings", kind: "comingSoon", label: "Configurações", icon: Settings },
+      {
+        key: "settings",
+        kind: "link",
+        label: "Configurações",
+        icon: Settings,
+        href: ROUTES.settings,
+      },
     ],
   },
 ];

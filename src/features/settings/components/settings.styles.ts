@@ -1,0 +1,20 @@
+export const settingsStyles = {
+  panel: "flex flex-col gap-4",
+  card: "flex flex-col gap-4 p-5",
+  cardHeader: "flex flex-col gap-1",
+  settingRow:
+    "border-border/60 grid grid-cols-1 gap-3 border-t pt-4 first:border-t-0 first:pt-0 md:grid-cols-[minmax(0,1fr)_12rem]",
+  settingLabel: "text-text-base text-sm font-medium",
+  meta: "flex flex-wrap items-center gap-2",
+  mono: "font-mono text-[11px]",
+  footer: "flex flex-wrap items-center gap-2",
+  formError: "text-error text-xs",
+  numberInput: "h-10 text-right",
+  tableWrapper: "border-border overflow-x-auto rounded-xl border",
+  table: "w-full min-w-[640px] border-collapse text-left text-xs",
+  caption: "text-text-muted px-3 py-2 text-left text-xs font-medium",
+  th: "text-text-muted bg-surface-muted px-3 py-2 font-medium",
+  rowHeader: "border-border border-t px-3 py-2 text-left font-medium align-middle",
+  td: "border-border border-t px-3 py-2 align-middle",
+  inputCell: "border-border w-44 border-t px-3 py-2 align-top",
+} as const;

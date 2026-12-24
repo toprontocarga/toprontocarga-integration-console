@@ -4,4 +4,5 @@ export const ROUTES = {
   approvals: "/approvals",
   payments: "/payments",
   accountRecovery: "/account-recovery",
+  settings: "/settings",
 } as const;

@@ -1,6 +1,7 @@
 import { http } from "msw";
 import { adminBackendHandlers } from "./admin-backend";
 import { envelope, problem } from "./envelope";
+import { settingsBackendHandlers } from "./settings-backend";
 
 /**
  * Fake backend for unit tests, E2E and local work with API_MOCKING=enabled. Routes match any
@@ -87,4 +88,5 @@ export const handlers = [
   }),
 
   ...adminBackendHandlers,
+  ...settingsBackendHandlers,
 ];
