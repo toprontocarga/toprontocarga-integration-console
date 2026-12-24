@@ -1,4 +1,6 @@
-import { http, HttpResponse } from "msw";
+import { http } from "msw";
+import { adminBackendHandlers } from "./admin-backend";
+import { envelope, problem } from "./envelope";
 
 /**
  * Fake backend for unit tests, E2E and local work with API_MOCKING=enabled. Routes match any
@@ -20,23 +22,7 @@ export function fakeJwt(subject: string, expiresInSeconds = 600): string {
   return `${encode({ alg: "none", typ: "JWT" })}.${encode({ sub: subject, exp })}.signature`;
 }
 
-export function envelope<T>(data: T, message = "OK") {
-  return HttpResponse.json({ message, data });
-}
-
-export function problem(status: number, code: string, detail: string) {
-  return HttpResponse.json(
-    {
-      type: "about:blank",
-      title: "Error",
-      status,
-      detail,
-      code,
-      timestamp: new Date().toISOString(),
-    },
-    { status, headers: { "Content-Type": "application/problem+json" } },
-  );
-}
+export { envelope, problem };
 
 export function healthBody(dbStatus: "OK" | "ERROR" = "OK") {
   return {
@@ -99,4 +85,6 @@ export const handlers = [
       "Perfil obtido com sucesso.",
     );
   }),
+
+  ...adminBackendHandlers,
 ];
