@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
 import { cleanup } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, vi } from "vitest";
+import { resetAdminBackend } from "./mocks/admin-backend";
 import { server } from "./mocks/node";
 
 // Node >= 22 expõe um `localStorage` global nativo que, sem `--localstorage-file`,
@@ -43,6 +44,7 @@ afterAll(() => server.close());
 afterEach(() => {
   cleanup();
   server.resetHandlers();
+  resetAdminBackend();
   localStorage.clear();
   sessionStorage.clear();
 });

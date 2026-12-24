@@ -91,7 +91,8 @@ jobs:
       SSH_HOST: ${{ secrets.SSH_HOST || secrets.HML_SSH_HOST }}
       # Utilizador criado pelo deploy/server-setup.sh do backend
       SSH_USER: deploy
-      APP_DIR: /opt/toprontocarga-console
+      # Dentro da pasta do backend, que é do deploy (/opt é do root e o deploy não tem sudo)
+      APP_DIR: /opt/toprontocarga/console
     steps:
       - uses: actions/checkout@v4
 

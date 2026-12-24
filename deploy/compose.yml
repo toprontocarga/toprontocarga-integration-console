@@ -1,6 +1,6 @@
 # Consola de integração na homologação (droplet da hml).
 #
-# No servidor, em /opt/toprontocarga-console:
+# No servidor, em /opt/toprontocarga/console (dentro da pasta do backend, que é do deploy):
 #   compose.yml     este ficheiro (copiado pelo pipeline)
 #   console.caddy   bloco do Caddy (copiado pelo pipeline; o deploy.sh instala-o)
 #   deploy.sh       script chamado pelo pipeline
