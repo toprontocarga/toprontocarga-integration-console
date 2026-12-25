@@ -10,14 +10,19 @@ test.describe("Fretes", () => {
     const table = page.getByRole("table", { name: "Fretes" });
     await expect(table.getByRole("link", { name: "TP-20261224-EF34GH" })).toBeVisible();
 
-    await page
-      .getByRole("navigation", { name: "Estado do frete" })
-      .getByRole("link", { name: "Em transporte" })
-      .click();
+    const statusFilter = page.getByRole("form", { name: "Filtrar por estado" });
+    await statusFilter.getByLabel("Estado").selectOption({ label: "Em transporte" });
+    await statusFilter.getByRole("button", { name: "Filtrar" }).click();
 
     await expect(page).toHaveURL(/status=in_transit/);
     await expect(table.getByRole("link", { name: "TP-20261224-AB12CD" })).toBeVisible();
     await expect(table.getByRole("link", { name: "TP-20261224-EF34GH" })).toHaveCount(0);
+    // The box keeps the status of the page it is on
+    await expect(statusFilter.getByLabel("Estado")).toHaveValue("in_transit");
+
+    await statusFilter.getByLabel("Estado").selectOption({ label: "Todos" });
+    await statusFilter.getByRole("button", { name: "Filtrar" }).click();
+    await expect(table.getByRole("link", { name: "TP-20261224-EF34GH" })).toBeVisible();
   });
 
   test("opens a freight by its code and shows history, chat and the delivery code", async ({

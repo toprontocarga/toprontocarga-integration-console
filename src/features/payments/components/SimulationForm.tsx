@@ -61,6 +61,7 @@ export function SimulationForm<T>({
         <div className="flex flex-wrap gap-2">
           {outcomes.map((outcome) => (
             <Button
+              fullWidth={false}
               key={outcome.value}
               type="submit"
               name="outcome"

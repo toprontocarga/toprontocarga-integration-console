@@ -1,6 +1,7 @@
 /** Pages of the console. Each phase adds its routes here as they come to exist. */
 export const ROUTES = {
   overview: "/",
+  guides: "/guides",
   outbox: "/outbox",
   users: "/users",
   freights: "/freights",

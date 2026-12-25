@@ -71,7 +71,7 @@ export function AccountRecoveryForm({ action, customerName }: Readonly<AccountRe
           maxLength={1000}
         />
         <div>
-          <Button type="submit" size="sm" rounded="md" isLoading={isPending}>
+          <Button fullWidth={false} type="submit" size="sm" rounded="md" isLoading={isPending}>
             Enviar código ao número novo
           </Button>
         </div>

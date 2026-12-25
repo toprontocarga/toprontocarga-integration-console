@@ -1,5 +1,6 @@
 import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
+import { DEFAULT_API_DOCS_URLS } from "@/constants/api-docs";
 import { API_URL_GUARD_MESSAGE, isAllowedApiUrl } from "@/lib/api-url-guard";
 
 /** Backend origin; any path is dropped because the HTTP client adds `/api/v1`. */
@@ -7,6 +8,9 @@ const apiUrl = z
   .url()
   .refine(isAllowedApiUrl, { message: API_URL_GUARD_MESSAGE })
   .transform((value) => new URL(value).origin);
+
+/** Public page a browser opens (the guides link to the API reference of each API). */
+const publicPageUrl = z.url({ protocol: /^https?$/ });
 
 /** Base32 TOTP secret as the backend shows it on setup (spaces allowed, at least 128 bits). */
 const totpSecret = z
@@ -33,6 +37,11 @@ export const env = createEnv({
     CONSOLE_ADMIN_PASSWORD: z.string().min(12),
     CONSOLE_ADMIN_TOTP_SECRET: totpSecret,
     API_MOCKING: z.enum(["enabled", "disabled"]).default("disabled"),
+    // Optional: the hml API reference is the default (see src/constants/api-docs.ts)
+    CUSTOMER_API_DOCS_URL: publicPageUrl.default(DEFAULT_API_DOCS_URLS.customer),
+    DRIVER_API_DOCS_URL: publicPageUrl.default(DEFAULT_API_DOCS_URLS.driver),
+    BUSINESS_API_DOCS_URL: publicPageUrl.default(DEFAULT_API_DOCS_URLS.business),
+    ADMIN_API_DOCS_URL: publicPageUrl.default(DEFAULT_API_DOCS_URLS.admin),
   },
   client: {
     NEXT_PUBLIC_ENVIRONMENT_LABEL: z.string().trim().min(1).max(12).default("LOCAL"),
@@ -50,6 +59,10 @@ export const env = createEnv({
     CONSOLE_ADMIN_PASSWORD: process.env.CONSOLE_ADMIN_PASSWORD,
     CONSOLE_ADMIN_TOTP_SECRET: process.env.CONSOLE_ADMIN_TOTP_SECRET,
     API_MOCKING: process.env.API_MOCKING,
+    CUSTOMER_API_DOCS_URL: process.env.CUSTOMER_API_DOCS_URL,
+    DRIVER_API_DOCS_URL: process.env.DRIVER_API_DOCS_URL,
+    BUSINESS_API_DOCS_URL: process.env.BUSINESS_API_DOCS_URL,
+    ADMIN_API_DOCS_URL: process.env.ADMIN_API_DOCS_URL,
     NEXT_PUBLIC_ENVIRONMENT_LABEL: process.env.NEXT_PUBLIC_ENVIRONMENT_LABEL,
     NODE_ENV: process.env.NODE_ENV,
   },

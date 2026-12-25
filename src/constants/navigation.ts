@@ -48,7 +48,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     title: "Geral",
     items: [
       { key: "overview", kind: "link", label: "Visão geral", icon: Gauge, href: ROUTES.overview },
-      { key: "guides", kind: "comingSoon", label: "Guias", icon: BookOpen },
+      { key: "guides", kind: "link", label: "Guias", icon: BookOpen, href: ROUTES.guides },
     ],
   },
   {

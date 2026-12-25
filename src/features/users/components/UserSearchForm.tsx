@@ -38,7 +38,12 @@ export function UserSearchForm({
         autoComplete="off"
         wrapperClassName="sm:max-w-md"
       />
-      <Button type="submit" size="md" leftIcon={<Search className="size-4" aria-hidden />}>
+      <Button
+        fullWidth={false}
+        type="submit"
+        size="md"
+        leftIcon={<Search className="size-4" aria-hidden />}
+      >
         Procurar
       </Button>
       <p id="user-search-hint" className="sr-only">

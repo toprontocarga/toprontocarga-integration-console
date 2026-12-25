@@ -40,6 +40,23 @@ describe("env", () => {
     expect(env.NEXT_PUBLIC_ENVIRONMENT_LABEL).toBe("LOCAL");
   });
 
+  it("links the hml API reference unless a docs URL is set", async () => {
+    vi.stubEnv("DRIVER_API_DOCS_URL", "http://localhost:3003/reference");
+
+    const { env } = await loadEnvModule();
+
+    expect(env.CUSTOMER_API_DOCS_URL).toBe("https://api-customer.hml.toprontocarga.com/reference");
+    expect(env.ADMIN_API_DOCS_URL).toBe("https://api-admin.hml.toprontocarga.com/reference");
+    expect(env.DRIVER_API_DOCS_URL).toBe("http://localhost:3003/reference");
+  });
+
+  it("refuses a docs URL a browser cannot open", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubEnv("BUSINESS_API_DOCS_URL", "ftp://api-business.hml.toprontocarga.com/reference");
+
+    await expect(loadEnvModule()).rejects.toThrow("Invalid environment variables");
+  });
+
   it("refuses to start when an API URL points to production", async () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     vi.stubEnv("CUSTOMER_API_URL", "https://api-customer.toprontocarga.com");
