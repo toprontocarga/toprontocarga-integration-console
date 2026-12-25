@@ -120,6 +120,72 @@ describe("apiRequest", () => {
     expect(error.message).toBe("A API driver devolveu uma resposta inesperada.");
   });
 
+  it("reads a body without envelope when asked, with its message", async () => {
+    server.use(
+      http.post("http://driver-api/api/v1/steps/1", () =>
+        HttpResponse.json({ success: true, message: "Viagem iniciada.", id: "1" }),
+      ),
+    );
+
+    const response = await apiRequest({
+      service: "driver",
+      path: "steps/1",
+      method: "POST",
+      schema: itemSchema,
+      envelope: false,
+    });
+
+    expect(response).toEqual({ data: { id: "1" }, message: "Viagem iniciada.", status: 200 });
+  });
+
+  it("sends multipart form data without forcing a JSON content type", async () => {
+    let received: { type: string | null; name: unknown; photo: unknown } | undefined;
+    server.use(
+      http.post("http://driver-api/api/v1/proofs", async ({ request }) => {
+        const form = await request.formData();
+        const photo = form.get("photo");
+        received = {
+          type: request.headers.get("Content-Type"),
+          name: form.get("recipientName"),
+          photo: photo instanceof File ? photo.name : photo,
+        };
+        return envelope({ id: "3" });
+      }),
+    );
+    const form = new FormData();
+    form.append("recipientName", "Carlos Dias");
+    form.append("photo", new Blob(["png"], { type: "image/png" }), "prova.png");
+
+    await apiRequest({
+      service: "driver",
+      path: "proofs",
+      method: "POST",
+      formData: form,
+      body: { ignored: true },
+      schema: itemSchema,
+    });
+
+    expect(received?.type).toMatch(/^multipart\/form-data; boundary=/);
+    expect(received).toMatchObject({ name: "Carlos Dias", photo: "prova.png" });
+  });
+
+  it("rejects a body without envelope that breaks the contract", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    server.use(http.post("http://driver-api/api/v1/steps/2", () => HttpResponse.json({ ok: 1 })));
+
+    const error = await captureError(
+      apiRequest({
+        service: "driver",
+        path: "steps/2",
+        method: "POST",
+        schema: itemSchema,
+        envelope: false,
+      }),
+    );
+
+    expect(error).toMatchObject({ kind: "invalid-response", status: 200 });
+  });
+
   it("reports an unreachable API as a network error", async () => {
     server.use(http.get("http://driver-api/api/v1/items", () => HttpResponse.error()));
 

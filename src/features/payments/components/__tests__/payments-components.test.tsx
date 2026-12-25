@@ -7,6 +7,7 @@ import { SimulationForm } from "@/features/payments/components/SimulationForm";
 import type { SimulationAction } from "@/features/payments/components/simulation.types";
 import { WalletActivity } from "@/features/payments/components/WalletActivity";
 import type { DevUser, DevUserWallet } from "@/features/users";
+import { buildDevUser } from "@/tests/fixtures/dev-user";
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
@@ -133,19 +134,7 @@ describe("WalletActivity", () => {
       },
     ],
   };
-  const user: DevUser & { wallet: DevUserWallet } = {
-    id: "user-1",
-    firstName: "Ana",
-    lastName: "Lopes",
-    email: "ana@teste.ao",
-    phone: "+244923000111",
-    role: "CUSTOMER",
-    isVerified: true,
-    createdAt: "2026-12-24T09:30:00.000Z",
-    identityVerifications: [],
-    wallet,
-    driver: null,
-  };
+  const user: DevUser & { wallet: DevUserWallet } = { ...buildDevUser(), wallet };
 
   it("offers only the simulations that can still change something", () => {
     render(<WalletActivity user={user} />);

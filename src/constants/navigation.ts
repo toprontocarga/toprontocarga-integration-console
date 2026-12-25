@@ -54,9 +54,15 @@ export const NAV_SECTIONS: readonly NavSection[] = [
   {
     title: "Contas",
     items: [
-      { key: "outbox", kind: "comingSoon", label: "Caixa de saída", icon: Inbox },
-      { key: "users", kind: "comingSoon", label: "Utilizadores", icon: Users },
-      { key: "personas", kind: "comingSoon", label: "Personas", icon: UserRoundCog },
+      { key: "outbox", kind: "link", label: "Caixa de saída", icon: Inbox, href: ROUTES.outbox },
+      { key: "users", kind: "link", label: "Utilizadores", icon: Users, href: ROUTES.users },
+      {
+        key: "personas",
+        kind: "link",
+        label: "Personas",
+        icon: UserRoundCog,
+        href: ROUTES.personas,
+      },
       {
         key: "approvals",
         kind: "link",
@@ -77,19 +83,26 @@ export const NAV_SECTIONS: readonly NavSection[] = [
   {
     title: "Simuladores",
     items: [
-      { key: "driver-simulator", kind: "comingSoon", label: "Motorista simulado", icon: CarFront },
+      {
+        key: "driver-simulator",
+        kind: "link",
+        label: "Motorista simulado",
+        icon: CarFront,
+        href: ROUTES.driverSimulator,
+      },
       {
         key: "customer-simulator",
-        kind: "comingSoon",
+        kind: "link",
         label: "Cliente simulado",
         icon: ArrowLeftRight,
+        href: ROUTES.customerSimulator,
       },
     ],
   },
   {
     title: "Operação",
     items: [
-      { key: "freights", kind: "comingSoon", label: "Fretes", icon: Package },
+      { key: "freights", kind: "link", label: "Fretes", icon: Package, href: ROUTES.freights },
       { key: "support", kind: "comingSoon", label: "Suporte", icon: Headset },
       { key: "disputes", kind: "comingSoon", label: "Disputas", icon: Scale },
       { key: "incidents", kind: "comingSoon", label: "Incidentes", icon: CircleAlert },

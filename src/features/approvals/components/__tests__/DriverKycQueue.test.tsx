@@ -4,17 +4,16 @@ import { describe, expect, it } from "vitest";
 import { DriverKycQueue } from "@/features/approvals/components/DriverKycQueue";
 import type { DriverKycCandidate, FlaggedDriverDocument } from "@/features/approvals/types";
 import type { DevUser } from "@/features/users";
+import { buildDevUser, buildDriver } from "@/tests/fixtures/dev-user";
 
 function driver(overrides: Partial<DevUser> = {}, isVerified = false): DevUser {
-  return {
+  return buildDevUser({
     id: "drv-user-1",
     firstName: "Bruno",
     lastName: "Mendes",
     email: "bruno@teste.ao",
     phone: "+244923000222",
     role: "DRIVER",
-    isVerified: true,
-    createdAt: "2026-12-24T09:30:00.000Z",
     identityVerifications: [
       {
         id: "v-1",
@@ -25,20 +24,13 @@ function driver(overrides: Partial<DevUser> = {}, isVerified = false): DevUser {
         requiresManualReview: false,
         manualReviewReason: null,
         rejectionReason: null,
+        expirationDate: null,
         createdAt: "2026-12-24T09:30:00.000Z",
       },
     ],
-    wallet: null,
-    driver: {
-      id: "drv-1",
-      status: "OFFLINE",
-      isVerified,
-      isSuspended: false,
-      suspensionReason: null,
-      vehicles: [],
-    },
+    driver: buildDriver({ id: "drv-1", isVerified, vehicles: [] }),
     ...overrides,
-  };
+  });
 }
 
 const unique = {

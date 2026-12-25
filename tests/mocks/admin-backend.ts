@@ -1,5 +1,7 @@
 import { http, HttpResponse } from "msw";
+import { recordOutboxMessage } from "./dev-tools-backend";
 import { envelope, problem } from "./envelope";
+import { MOCK_IDS } from "./mock-ids";
 
 /**
  * Fake admin backend for the approvals, payments and account recovery screens (F1). It keeps
@@ -8,15 +10,7 @@ import { envelope, problem } from "./envelope";
  * amounts in whole kwanzas, wallet balances in decimal kwanzas, dates as ISO strings.
  */
 
-export const MOCK_IDS = {
-  customer: "0f1e2d3c-0000-4000-8000-000000000001",
-  driver: "0f1e2d3c-0000-4000-8000-000000000002",
-  duplicateDriver: "0f1e2d3c-0000-4000-8000-000000000003",
-  vehicle: "0f1e2d3c-0000-4000-8000-000000000010",
-  company: "0f1e2d3c-0000-4000-8000-000000000020",
-  pendingWithdrawal: "0f1e2d3c-0000-4000-8000-000000000030",
-  processingWithdrawal: "0f1e2d3c-0000-4000-8000-000000000031",
-} as const;
+export { MOCK_IDS };
 
 export const MOCK_DEPOSIT_REFERENCE = "900123456";
 
@@ -62,7 +56,8 @@ function createState() {
   customer.identityVerifications = [verification("APPROVED")];
   customer.wallet = {
     id: "wallet-ana",
-    status: "ACTIVE",
+    // The backend sends the wallet status in lowercase
+    status: "active",
     balance: 15000.5,
     heldBalance: 0,
     availableBalance: 15000.5,
@@ -113,7 +108,18 @@ function createState() {
     suspendedUntil: null,
     suspensionReason: null,
     isSuspended: false,
-    vehicles: [],
+    // The vehicle waiting in the vehicles queue below
+    vehicles: [
+      {
+        id: MOCK_IDS.vehicle,
+        plate: "LD-12-34-AB",
+        vehicleTypeCode: "carrinha",
+        vehicleTypeName: "Carrinha",
+        capacityKg: 1500,
+        verified: false,
+        createdAt: AT,
+      },
+    ],
   };
 
   const duplicate = account(MOCK_IDS.duplicateDriver, "Carla", "Neto", "+244923000333", "DRIVER");
@@ -123,7 +129,7 @@ function createState() {
       manualReviewReason: "BI já usado noutra conta",
     }),
   ];
-  duplicate.driver = { ...driver.driver, id: "driver-carla" };
+  duplicate.driver = { ...driver.driver, id: "driver-carla", vehicles: [] };
 
   return {
     users: [customer, driver, duplicate],
@@ -250,6 +256,18 @@ function findUser(id: string) {
   return state.users.find((user) => user.id === id);
 }
 
+/** An account of `GET admin/dev/users`, with no KYC, wallet or driver profile yet. */
+export type MockUser = ReturnType<typeof account>;
+
+export const createMockAccount = account;
+
+export const approvedVerification = () => verification("APPROVED");
+
+/** Adds an account another fake API created (the test personas), so the search finds it. */
+export function addMockUser(user: MockUser): void {
+  state.users.push(user);
+}
+
 function withdrawalsOf() {
   return state.users.flatMap((user) =>
     user.wallet ? (user.wallet.recentWithdrawals as { id: string; status: string }[]) : [],
@@ -368,6 +386,11 @@ export const adminBackendHandlers = [
     const body = (await request.json()) as { decision: string };
     if (body.decision === "APPROVE") {
       state.pendingVehicles = state.pendingVehicles.filter((item) => item.id !== params.id);
+      // The account search shows the same vehicle as verified from now on
+      for (const user of state.users) {
+        const vehicles = (user.driver?.vehicles ?? []) as { id: string; verified: boolean }[];
+        for (const item of vehicles) if (item.id === params.id) item.verified = true;
+      }
     }
     return envelope({ ...vehicle, verified: body.decision === "APPROVE" }, "Veículo revisto.");
   }),
@@ -466,6 +489,15 @@ export const adminBackendHandlers = [
     if (newPhone === user.phone) {
       return problem(400, "SAME_PHONE_NUMBER", "O número novo é igual ao atual.");
     }
+    // The real backend sends the code by SMS to the new number: it lands in the outbox
+    const code = String(100_000 + Math.floor(Math.random() * 900_000));
+    recordOutboxMessage({
+      channel: "SMS",
+      to: newPhone,
+      subject: null,
+      content: `ToPronto: o código para recuperar a sua conta é ${code}.`,
+      code,
+    });
     return HttpResponse.json(
       {
         message: "Código de recuperação enviado.",

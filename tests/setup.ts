@@ -2,7 +2,9 @@ import "@testing-library/jest-dom";
 import { cleanup } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, vi } from "vitest";
 import { resetAdminBackend } from "./mocks/admin-backend";
+import { resetDevToolsBackend } from "./mocks/dev-tools-backend";
 import { server } from "./mocks/node";
+import { resetPersonaBackend } from "./mocks/persona-backend";
 import { resetSettingsBackend } from "./mocks/settings-backend";
 
 // Node >= 22 expõe um `localStorage` global nativo que, sem `--localstorage-file`,
@@ -46,6 +48,9 @@ afterEach(() => {
   cleanup();
   server.resetHandlers();
   resetAdminBackend();
+  resetDevToolsBackend();
+  // After the admin reset: it puts the personas back into the account search
+  resetPersonaBackend();
   resetSettingsBackend();
   localStorage.clear();
   sessionStorage.clear();

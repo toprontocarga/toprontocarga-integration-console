@@ -51,13 +51,6 @@ export function outcomeMeaning(
   );
 }
 
-export const WALLET_STATUS_LABELS: Readonly<Record<string, string>> = {
-  PENDING: "Por ativar",
-  ACTIVE: "Ativa",
-  BLOCKED: "Bloqueada",
-  CLOSED: "Fechada",
-};
-
 export const DEPOSIT_STATUS_LABELS: Readonly<Record<string, string>> = {
   REQUESTED: "Pedido",
   PENDING: "À espera de pagamento",

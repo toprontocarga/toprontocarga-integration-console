@@ -5,6 +5,7 @@ import { MutedText, SectionTitle } from "@/components/ui/Typography";
 import { ROUTES } from "@/constants/routes";
 import {
   UserIdentity,
+  WALLET_STATUS_LABELS,
   type DevUser,
   type DevUserDeposit,
   type DevUserWallet,
@@ -18,7 +19,6 @@ import {
   DEPOSIT_STATUS_LABELS,
   FAILABLE_DEPOSIT_STATUSES,
   SIMULATABLE_WITHDRAWAL_STATUS,
-  WALLET_STATUS_LABELS,
   WITHDRAWAL_STATUS_LABELS,
 } from "../constants";
 import { paymentStyles } from "./payments.styles";

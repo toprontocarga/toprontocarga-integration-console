@@ -1,6 +1,8 @@
 import { http } from "msw";
 import { adminBackendHandlers } from "./admin-backend";
+import { devToolsBackendHandlers } from "./dev-tools-backend";
 import { envelope, problem } from "./envelope";
+import { personaBackendHandlers } from "./persona-backend";
 import { settingsBackendHandlers } from "./settings-backend";
 
 /**
@@ -88,5 +90,7 @@ export const handlers = [
   }),
 
   ...adminBackendHandlers,
+  ...devToolsBackendHandlers,
+  ...personaBackendHandlers,
   ...settingsBackendHandlers,
 ];

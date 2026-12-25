@@ -16,9 +16,16 @@ export interface ApiRequestOptions<T> {
   method?: HttpMethod;
   /** Sent as JSON. */
   body?: unknown;
+  /** Sent as `multipart/form-data` (photos); `fetch` sets the boundary. Takes the place of `body`. */
+  formData?: FormData;
   accessToken?: string;
-  /** Schema of the `data` field of the envelope. */
+  /** Schema of the `data` field of the envelope (or of the whole body when `envelope` is false). */
   schema: z.ZodType<T>;
+  /**
+   * `false` for the few routes that answer with the result itself instead of `{ message, data }`
+   * (the trip steps of the driver API). Defaults to `true`.
+   */
+  envelope?: boolean;
   timeoutMs?: number;
 }
 
@@ -27,6 +34,9 @@ export interface ApiResponse<T> {
   message: string;
   status: number;
 }
+
+/** `message` of a body without envelope, when the route sends one. */
+const rawMessageSchema = z.object({ message: z.string() });
 
 /** Error body of the backend (RFC 9457 problem+json from its global exception filter). */
 const problemSchema = z.object({
@@ -60,14 +70,14 @@ function parseJson(text: string): unknown {
  * failure into an `ApiError` with a Portuguese message.
  */
 export async function apiRequest<T>(options: ApiRequestOptions<T>): Promise<ApiResponse<T>> {
-  const { service, path, method = "GET", body, accessToken, schema } = options;
+  const { service, path, method = "GET", body, formData, accessToken, schema } = options;
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const details = { service, path };
   // Outside the try: a configuration error must not look like an unreachable API
   const url = buildApiUrl(service, path);
 
   const headers: Record<string, string> = { Accept: "application/json" };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (body !== undefined && !formData) headers["Content-Type"] = "application/json";
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
 
   let response: Response;
@@ -75,7 +85,7 @@ export async function apiRequest<T>(options: ApiRequestOptions<T>): Promise<ApiR
     response = await fetch(url, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: formData ?? (body === undefined ? undefined : JSON.stringify(body)),
       signal: AbortSignal.timeout(timeoutMs),
       cache: "no-store",
     });
@@ -103,15 +113,28 @@ export async function apiRequest<T>(options: ApiRequestOptions<T>): Promise<ApiR
     });
   }
 
-  const envelope = z.object({ message: z.string().default(""), data: schema }).safeParse(payload);
-  if (!envelope.success) {
-    logger.error("Unexpected API response", envelope.error, { service, path });
-    throw new ApiError(`A API ${service} devolveu uma resposta inesperada.`, {
+  const invalidResponse = (error: z.ZodError) => {
+    logger.error("Unexpected API response", error, { service, path });
+    return new ApiError(`A API ${service} devolveu uma resposta inesperada.`, {
       ...details,
       kind: "invalid-response",
       status: response.status,
     });
+  };
+
+  if (options.envelope === false) {
+    const result = schema.safeParse(payload);
+    if (!result.success) throw invalidResponse(result.error);
+    const raw = rawMessageSchema.safeParse(payload);
+    return {
+      data: result.data,
+      message: raw.success ? raw.data.message : "",
+      status: response.status,
+    };
   }
+
+  const envelope = z.object({ message: z.string().default(""), data: schema }).safeParse(payload);
+  if (!envelope.success) throw invalidResponse(envelope.error);
 
   return { data: envelope.data.data, message: envelope.data.message, status: response.status };
 }

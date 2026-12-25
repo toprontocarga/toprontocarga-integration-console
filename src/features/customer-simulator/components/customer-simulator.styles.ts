@@ -1,0 +1,15 @@
+export const customerSimStyles = {
+  card: "flex flex-col gap-4 p-5",
+  section: "flex flex-col gap-3",
+  grid: "grid grid-cols-1 gap-4 lg:grid-cols-2",
+  fields: "grid grid-cols-1 gap-3 sm:grid-cols-2",
+  fieldset: "border-border flex flex-col gap-3 rounded-xl border p-3",
+  legend: "text-text-base px-1 text-xs font-semibold",
+  header: "flex flex-wrap items-start justify-between gap-3",
+  row: "flex flex-wrap items-center gap-2",
+  formRow: "flex flex-col gap-3 sm:flex-row sm:items-end",
+  list: "flex flex-col gap-2",
+  item: "border-border flex flex-wrap items-center justify-between gap-3 rounded-xl border px-3 py-2",
+  mono: "font-mono text-[11px]",
+  link: "text-primary font-medium underline-offset-2 hover:underline",
+} as const;
