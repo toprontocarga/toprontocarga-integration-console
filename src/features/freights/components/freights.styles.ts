@@ -31,4 +31,7 @@ export const freightStyles = {
   timelineDot: "bg-primary absolute top-1 -left-[25.5px] size-2.5 rounded-full",
   chat: "flex flex-col gap-2",
   filters: "flex flex-col gap-4",
+  // "Abrir frete" on the left, the status filter on the right; stacked on small screens
+  toolbar: "flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between",
+  toolbarForm: "flex flex-col gap-3 sm:flex-row sm:items-start",
 } as const;

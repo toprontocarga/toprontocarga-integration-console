@@ -53,7 +53,7 @@ export function IncidentFilters({ filter }: Readonly<{ filter: IncidentFilter }>
         type="submit"
         size="md"
         fullWidth={false}
-        className="sm:mt-7"
+        className="sm:mt-5.5"
         leftIcon={<Filter className="size-4" aria-hidden="true" />}
       >
         Filtrar

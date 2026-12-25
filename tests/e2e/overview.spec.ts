@@ -29,12 +29,12 @@ test.describe("Visão geral", () => {
     await expect(page.getByText(/Última verificação às/)).not.toHaveText(firstCheck ?? "");
   });
 
-  test("lists the later modules as coming soon", async ({ page }) => {
+  test("links every module; none is left coming soon", async ({ page }) => {
     await page.goto("/");
 
     const general = page.getByRole("navigation", { name: "Geral" });
-    await expect(general).toContainText("Guias");
-    await expect(general.getByRole("link", { name: /Guias/ })).toHaveCount(0);
+    await expect(general.getByRole("link", { name: "Guias" })).toHaveAttribute("href", "/guides");
+    await expect(page.getByText("Brevemente")).toHaveCount(0);
     const operations = page.getByRole("navigation", { name: "Operação" });
     await expect(operations.getByRole("link", { name: "Suporte" })).toHaveAttribute(
       "href",

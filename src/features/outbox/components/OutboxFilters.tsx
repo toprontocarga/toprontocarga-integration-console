@@ -33,7 +33,12 @@ export function OutboxFilters({ filter, typedRecipient }: Readonly<OutboxFilters
           autoComplete="off"
           wrapperClassName="sm:max-w-md"
         />
-        <Button type="submit" size="md" leftIcon={<Filter className="size-4" aria-hidden />}>
+        <Button
+          fullWidth={false}
+          type="submit"
+          size="md"
+          leftIcon={<Filter className="size-4" aria-hidden />}
+        >
           Filtrar
         </Button>
         <p id="outbox-recipient-hint" className="sr-only">

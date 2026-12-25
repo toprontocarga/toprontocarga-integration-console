@@ -45,6 +45,7 @@ export function ReviewDecision<T>({
           <input type="hidden" name="decision" value={approveDecision} />
           {approveNote ? (
             <Button
+              fullWidth={false}
               type="button"
               size="sm"
               rounded="md"
@@ -56,6 +57,7 @@ export function ReviewDecision<T>({
             </Button>
           ) : (
             <Button
+              fullWidth={false}
               type="submit"
               size="sm"
               rounded="md"
@@ -67,6 +69,7 @@ export function ReviewDecision<T>({
             </Button>
           )}
           <Button
+            fullWidth={false}
             type="button"
             size="sm"
             rounded="md"
@@ -94,10 +97,11 @@ export function ReviewDecision<T>({
             autoFocus
           />
           <div className="flex gap-2">
-            <Button type="submit" size="sm" rounded="md" isLoading={isPending}>
+            <Button fullWidth={false} type="submit" size="sm" rounded="md" isLoading={isPending}>
               Confirmar aprovação
             </Button>
             <Button
+              fullWidth={false}
               type="button"
               size="sm"
               rounded="md"
@@ -125,10 +129,18 @@ export function ReviewDecision<T>({
             autoFocus
           />
           <div className="flex gap-2">
-            <Button type="submit" size="sm" rounded="md" variant="danger" isLoading={isPending}>
+            <Button
+              fullWidth={false}
+              type="submit"
+              size="sm"
+              rounded="md"
+              variant="danger"
+              isLoading={isPending}
+            >
               Confirmar recusa
             </Button>
             <Button
+              fullWidth={false}
               type="button"
               size="sm"
               rounded="md"

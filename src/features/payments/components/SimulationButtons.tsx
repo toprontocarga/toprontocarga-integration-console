@@ -40,6 +40,7 @@ export function SimulationButtons<T>({
       ))}
       {outcomes.map((outcome) => (
         <Button
+          fullWidth={false}
           key={outcome.value}
           type="submit"
           name="outcome"

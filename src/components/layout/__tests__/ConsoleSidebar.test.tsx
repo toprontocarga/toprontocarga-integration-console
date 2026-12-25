@@ -21,14 +21,12 @@ describe("ConsoleSidebar", () => {
     expect(link).toHaveAttribute("aria-current", "page");
   });
 
-  it("shows later modules disabled with a coming soon tag", () => {
+  it("links the guides; no module is left coming soon", () => {
     render(<ConsoleSidebar />);
 
     const general = screen.getByRole("navigation", { name: "Geral" });
-    const guides = within(general).getByText("Guias").closest("[aria-disabled]");
-    expect(guides).toHaveAttribute("aria-disabled", "true");
-    expect(guides).toHaveTextContent("Brevemente");
-    expect(within(general).queryByRole("link", { name: /Guias/ })).not.toBeInTheDocument();
+    expect(within(general).getByRole("link", { name: "Guias" })).toHaveAttribute("href", "/guides");
+    expect(screen.queryByText("Brevemente")).not.toBeInTheDocument();
   });
 
   it("links support, disputes and incidents in the operation section", () => {

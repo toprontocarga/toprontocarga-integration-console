@@ -1,9 +1,9 @@
 import Form from "next/form";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { Filter, Search } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { LinkTabs } from "@/components/ui/LinkTabs";
+import { Select } from "@/components/ui/Select";
 import { MutedText } from "@/components/ui/Typography";
 import { ROUTES } from "@/constants/routes";
 import { userHref } from "@/features/users";
@@ -11,6 +11,11 @@ import { FREIGHT_STATUSES } from "../constants";
 import type { FreightFilter } from "../types";
 import { FREIGHT_REF_HINT, freightsHref } from "../utils";
 import { freightStyles } from "./freights.styles";
+
+const STATUS_OPTIONS = FREIGHT_STATUSES.map((status) => ({
+  value: status.id,
+  label: status.label,
+}));
 
 export interface FreightFiltersProps {
   filter: FreightFilter;
@@ -21,8 +26,8 @@ export interface FreightFiltersProps {
 }
 
 /**
- * Open a freight by its code, and filter the list by status. Everything lives in the URL, so the
- * page renders on the server and the link can be shared.
+ * Open a freight by its code, and filter the list by status. Both are GET forms, so everything
+ * lives in the URL: the page renders on the server and the link can be shared.
  */
 export function FreightFilters({
   filter,
@@ -31,30 +36,61 @@ export function FreightFilters({
 }: Readonly<FreightFiltersProps>) {
   return (
     <div className={freightStyles.filters}>
-      <Form action={ROUTES.freights} className="flex flex-col gap-3 sm:flex-row sm:items-start">
-        <Input
-          name="ref"
-          type="search"
-          label="Abrir frete"
-          placeholder="TP-20261224-AB12CD ou ID"
-          defaultValue={typedReference}
-          error={referenceError}
-          aria-describedby="freight-ref-hint"
-          autoComplete="off"
-          wrapperClassName="sm:max-w-md"
-        />
-        <Button
-          type="submit"
-          size="md"
-          className="sm:mt-7"
-          leftIcon={<Search className="size-4" aria-hidden />}
+      <div className={freightStyles.toolbar}>
+        <Form action={ROUTES.freights} className={freightStyles.toolbarForm}>
+          <Input
+            name="ref"
+            type="search"
+            label="Abrir frete"
+            placeholder="TP-20261224-AB12CD ou ID"
+            defaultValue={typedReference}
+            error={referenceError}
+            aria-describedby="freight-ref-hint"
+            autoComplete="off"
+            wrapperClassName="sm:w-80"
+          />
+          <Button
+            fullWidth={false}
+            type="submit"
+            size="md"
+            className="sm:mt-5.5"
+            leftIcon={<Search className="size-4" aria-hidden />}
+          >
+            Abrir
+          </Button>
+          <p id="freight-ref-hint" className="sr-only">
+            {FREIGHT_REF_HINT}
+          </p>
+        </Form>
+
+        <Form
+          action={ROUTES.freights}
+          className={freightStyles.toolbarForm}
+          aria-label="Filtrar por estado"
         >
-          Abrir
-        </Button>
-        <p id="freight-ref-hint" className="sr-only">
-          {FREIGHT_REF_HINT}
-        </p>
-      </Form>
+          {filter.userId && <input type="hidden" name="userId" value={filter.userId} />}
+          <Select
+            // Remounts on navigation, so the box shows the status of the page it is on
+            key={filter.status ?? "all"}
+            name="status"
+            label="Estado"
+            placeholder="Todos"
+            options={STATUS_OPTIONS}
+            defaultValue={filter.status ?? ""}
+            wrapperClassName="sm:w-64"
+          />
+          <Button
+            fullWidth={false}
+            type="submit"
+            size="md"
+            variant="outline"
+            className="sm:mt-5.5"
+            leftIcon={<Filter className="size-4" aria-hidden />}
+          >
+            Filtrar
+          </Button>
+        </Form>
+      </div>
 
       {filter.userId && (
         <MutedText as="p">
@@ -68,21 +104,6 @@ export function FreightFilters({
           </Link>
         </MutedText>
       )}
-
-      <LinkTabs
-        label="Estado do frete"
-        variant="underline"
-        size="sm"
-        activeTab={filter.status ?? "all"}
-        tabs={[
-          { id: "all", label: "Todos", href: freightsHref({ userId: filter.userId }) },
-          ...FREIGHT_STATUSES.map((status) => ({
-            id: status.id,
-            label: status.label,
-            href: freightsHref({ status: status.id, userId: filter.userId }),
-          })),
-        ]}
-      />
     </div>
   );
 }
