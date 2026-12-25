@@ -1,37 +1,35 @@
 import "server-only";
 import type { z } from "zod";
+import {
+  getCatalogSection,
+  type CatalogSectionId,
+  type DocumentRequirementRole,
+} from "@/features/catalogs";
 import { adminRequest } from "@/lib/api/admin-client";
-import { getErrorMessage } from "@/lib/api/errors";
-import { apiRequest } from "@/lib/api/http-client";
-import { pricingCatalogSchema } from "../schemas/catalog.schema";
+import { loadResult, type LoadResult } from "@/lib/api/load-result";
 import { commissionRateSchema } from "../schemas/commission.schema";
 import { operationalSettingListSchema } from "../schemas/operational-settings.schema";
 import {
   walletLimitHistorySchema,
   walletLimitsOverviewListSchema,
 } from "../schemas/wallet-limits.schema";
-import type { LoadResult, SettingsTabData, SettingsTabId, WalletType } from "../types";
-
-async function load<T>(read: () => Promise<{ data: T }>): Promise<LoadResult<T>> {
-  try {
-    const { data } = await read();
-    return { status: "ok", value: data };
-  } catch (error) {
-    return { status: "error", message: getErrorMessage(error) };
-  }
-}
+import type { SettingsTabData, SettingsTabId, WalletType } from "../types";
 
 function adminRead<T>(path: string, schema: z.ZodType<T>): Promise<LoadResult<T>> {
-  return load(() => adminRequest({ path, schema }));
+  return loadResult(() => adminRequest({ path, schema }));
 }
 
-/**
- * Reads only what the active tab shows. The catalogs come from the customer API's public route:
- * the admin API has no catalog route yet (see the backend plan for admin catalogs).
- */
+/** The page's `?wallet=`, `?catalog=` and `?role=`, already parsed. */
+export interface SettingsSelection {
+  walletType: WalletType;
+  catalogSection: CatalogSectionId;
+  requirementRole: DocumentRequirementRole;
+}
+
+/** Reads only what the active tab shows (and, in "Catálogos", only the active sub-tab). */
 export async function getSettingsTab(
   tab: SettingsTabId,
-  walletType: WalletType,
+  selection: SettingsSelection,
 ): Promise<SettingsTabData> {
   switch (tab) {
     case "operational":
@@ -48,6 +46,7 @@ export async function getSettingsTab(
         ),
       };
     case "wallet-limits": {
+      const { walletType } = selection;
       const [overview, history] = await Promise.all([
         adminRead("admin/payments/wallet-limits", walletLimitsOverviewListSchema),
         adminRead(`admin/payments/wallet-limits/${walletType}/history`, walletLimitHistorySchema),
@@ -57,13 +56,7 @@ export async function getSettingsTab(
     case "catalog":
       return {
         tab,
-        catalog: await load(() =>
-          apiRequest({
-            service: "customer",
-            path: "customer/pricing/catalog",
-            schema: pricingCatalogSchema,
-          }),
-        ),
+        catalog: await getCatalogSection(selection.catalogSection, selection.requirementRole),
       };
   }
 }

@@ -51,7 +51,7 @@ function limits(overrides: Partial<WalletLimitValues["amountsCents"]> = {}): Wal
 describe("groupOperationalSettings", () => {
   it("groups by name prefix, in the page order, and keeps unknown names in Outros", () => {
     const groups = groupOperationalSettings([
-      setting("withdrawalMinAmountAoa"),
+      setting("emergencyPoliceNumber"),
       setting("matchingMaxAttempts"),
       setting("driverWithdrawalMaxCount"),
       setting("brandNewSetting"),
@@ -61,11 +61,11 @@ describe("groupOperationalSettings", () => {
     expect(groups.map((group) => [group.id, group.settings.map((item) => item.name)])).toEqual([
       ["matching", ["matchingMaxAttempts"]],
       ["scheduling", ["scheduledPickupTransitWindowMinutes"]],
-      ["withdrawals", ["withdrawalMinAmountAoa"]],
+      ["emergency", ["emergencyPoliceNumber"]],
       ["driver-withdrawals", ["driverWithdrawalMaxCount"]],
       ["other", ["brandNewSetting"]],
     ]);
-    expect(groups[2]?.note).toContain("UC-MOT-18");
+    expect(groups[3]?.note).toContain("«Limites de carteira»");
   });
 
   it("returns nothing for no parameters", () => {

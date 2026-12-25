@@ -92,6 +92,81 @@ describe("apiRequest", () => {
     });
   });
 
+  it("keeps the refused fields of a validation error and says what they are", async () => {
+    server.use(
+      http.post("http://admin-api/api/v1/items", () =>
+        HttpResponse.json(
+          {
+            status: 400,
+            detail: "Validation failed",
+            code: "VALIDATION_ERROR",
+            errors: [
+              { field: "name", message: "O nome deve ter pelo menos 2 caracteres." },
+              { field: "documents.0.documentTypeCode", message: "Código inválido." },
+            ],
+          },
+          { status: 400 },
+        ),
+      ),
+    );
+
+    const error = await captureError(
+      apiRequest({ service: "admin", path: "items", method: "POST", body: {}, schema: itemSchema }),
+    );
+
+    expect(error.message).toBe("O nome deve ter pelo menos 2 caracteres. Código inválido.");
+    expect(error.fieldErrors).toEqual([
+      { field: "name", message: "O nome deve ter pelo menos 2 caracteres." },
+      { field: "documents.0.documentTypeCode", message: "Código inválido." },
+    ]);
+  });
+
+  it("reads the issues of a domain error as refused fields, keeping its message", async () => {
+    server.use(
+      http.post("http://admin-api/api/v1/items", () =>
+        HttpResponse.json(
+          {
+            status: 422,
+            detail: "A data de fim já passou.",
+            code: "COUPON_TERMS_INVALID",
+            details: { issues: [{ field: "validUntil", message: "A data de fim já passou." }] },
+          },
+          { status: 422 },
+        ),
+      ),
+    );
+
+    const error = await captureError(
+      apiRequest({ service: "admin", path: "items", method: "POST", body: {}, schema: itemSchema }),
+    );
+
+    expect(error).toMatchObject({
+      code: "COUPON_TERMS_INVALID",
+      message: "A data de fim já passou.",
+    });
+    expect(error.fieldErrors).toEqual([
+      { field: "validUntil", message: "A data de fim já passou." },
+    ]);
+  });
+
+  it("ignores malformed field errors instead of failing", async () => {
+    server.use(
+      http.get("http://admin-api/api/v1/items/7", () =>
+        HttpResponse.json(
+          { detail: "Pedido inválido.", code: "X", errors: "nope", details: { issues: 3 } },
+          { status: 400 },
+        ),
+      ),
+    );
+
+    const error = await captureError(
+      apiRequest({ service: "admin", path: "items/7", schema: itemSchema }),
+    );
+
+    expect(error.message).toBe("Pedido inválido.");
+    expect(error.fieldErrors).toEqual([]);
+  });
+
   it("uses a generic message when the error body is not problem+json", async () => {
     server.use(
       http.get(

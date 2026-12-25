@@ -3,7 +3,7 @@ import { envelope, problem } from "./envelope";
 
 /**
  * Fake backend for the settings page: operational parameters, commission rate, wallet limits
- * (versioned, with history) and the customer API's public catalog. It keeps state like the admin
+ * (versioned, with history) and the customer API's public catalog (the service levels). It keeps state like the admin
  * fake; tests/setup.ts calls `resetSettingsBackend()` after each test. Money in whole kwanzas,
  * as the backend sends it.
  */
@@ -144,19 +144,19 @@ function createState() {
         "UC-CLI-17, UC-EMP-38",
       ),
       setting(
-        "withdrawalMinAmountAoa",
-        "Valor mínimo por levantamento (AOA)",
-        500,
-        [100, 100_000],
-        "UC-MOT-18 (RN02)",
-        "BACKOFFICE",
-      ),
-      setting(
         "emergencyPoliceNumber",
         "Número de emergência da Polícia Nacional / CISP",
         111,
         [100, 999_999_999],
         "UC-MOT-22 (Fluxo 1a), UC-ADM-12",
+      ),
+      setting(
+        "driverWithdrawalMaxCount",
+        "Limite máximo de desistências de frete pelo motorista no período antes de penalização automática",
+        3,
+        [1, 50],
+        "UC-MOT-33 (Fluxo 7a), UC-ADM-12",
+        "BACKOFFICE",
       ),
     ],
     commission: {
@@ -400,9 +400,12 @@ export const settingsBackendHandlers = [
             compatibleVehicleTypeCodes: ["camiao"],
           },
         ],
+        // UC-SYS-01 RN01: an urgency fee in whole kwanzas; `multiplier` is deprecated (always 1)
         serviceLevels: [
-          { code: "REGULAR", name: "Regular", multiplier: 1 },
-          { code: "EXPRESS", name: "Express", multiplier: 1.35 },
+          { code: "regular", name: "Regular", multiplier: 1, urgencyFeeAoa: 0 },
+          { code: "same_day", name: "Mesmo Dia", multiplier: 1, urgencyFeeAoa: 1500 },
+          { code: "express", name: "Express", multiplier: 1, urgencyFeeAoa: 2500 },
+          { code: "instant", name: "Instantâneo", multiplier: 1, urgencyFeeAoa: 4000 },
         ],
         deliveryOptions: [{ code: "SEND_NOW", name: "Enviar Agora" }],
       },

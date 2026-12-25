@@ -9,6 +9,13 @@ import type { ApiService } from "@/lib/api/services";
  */
 export type ApiErrorKind = "network" | "timeout" | "http" | "invalid-response" | "configuration";
 
+/** One field the backend refused, e.g. `{ field: "basePriceAoa", message: "..." }`. */
+export interface ApiFieldError {
+  /** Path of the field in the request body, dot-separated: `documents.0.documentTypeCode`. */
+  field: string;
+  message: string;
+}
+
 export interface ApiErrorDetails {
   kind: ApiErrorKind;
   service: ApiService;
@@ -17,6 +24,8 @@ export interface ApiErrorDetails {
   status?: number;
   /** Backend error code (`code` of the problem+json body), e.g. `ADMIN_SESSION_EXPIRED`. */
   code?: string;
+  /** Fields of the request body the backend refused (validation errors, coupon terms). */
+  fieldErrors?: readonly ApiFieldError[];
 }
 
 /** Every failure of `lib/api` is an `ApiError`, with a message in Portuguese ready for the UI. */
@@ -26,6 +35,7 @@ export class ApiError extends Error {
   readonly path: string;
   readonly status?: number;
   readonly code?: string;
+  readonly fieldErrors: readonly ApiFieldError[];
 
   constructor(message: string, details: ApiErrorDetails, options?: { cause?: unknown }) {
     super(message, options);
@@ -35,6 +45,7 @@ export class ApiError extends Error {
     this.path = details.path;
     this.status = details.status;
     this.code = details.code;
+    this.fieldErrors = details.fieldErrors ?? [];
   }
 }
 

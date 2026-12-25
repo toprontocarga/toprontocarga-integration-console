@@ -24,11 +24,46 @@ export function validationFailure(error: z.ZodError): { error: ActionErrors } {
   };
 }
 
+/** Shown above a form when every field the backend refused has its own message below it. */
+export const FIELDS_REFUSED_MESSAGE = "Corrige os campos assinalados.";
+
+export interface ActionFailureOptions {
+  /**
+   * Fields of the form, named as the backend names them in the request body. A field the backend
+   * refused gets its message under the field; the others stay in `general`.
+   */
+  fields?: readonly string[];
+}
+
+/** Messages of the refused fields the form has (`documents.0.code` belongs to `documents`). */
+function fieldErrorsOf(
+  error: unknown,
+  fields: readonly string[],
+): { mapped: ActionErrors; unmapped: string[] } {
+  const mapped: ActionErrors = {};
+  const unmapped: string[] = [];
+  if (!isApiError(error)) return { mapped, unmapped };
+  for (const { field, message } of error.fieldErrors) {
+    const name = field.split(".")[0] ?? "";
+    if (fields.includes(name)) {
+      mapped[name] = [...(mapped[name] ?? []), message];
+    } else {
+      unmapped.push(message);
+    }
+  }
+  return { mapped, unmapped };
+}
+
 /**
  * Turns a failed backend call into a form error. `ApiError` already carries the backend's message
- * in Portuguese; anything else is a bug in the console and gets logged.
+ * in Portuguese; anything else is a bug in the console and gets logged. With `fields`, the
+ * backend's refused fields are shown under the form's own fields.
  */
-export function actionFailure(error: unknown, context: LogContext): { error: ActionErrors } {
+export function actionFailure(
+  error: unknown,
+  context: LogContext,
+  options: ActionFailureOptions = {},
+): { error: ActionErrors } {
   if (isApiError(error)) {
     logger.warn("Admin action refused by the backend", {
       ...context,
@@ -38,7 +73,15 @@ export function actionFailure(error: unknown, context: LogContext): { error: Act
   } else {
     logger.error("Admin action failed unexpectedly", error, context);
   }
-  return { error: { general: [getErrorMessage(error)] } };
+
+  const { mapped, unmapped } = fieldErrorsOf(error, options.fields ?? []);
+  if (Object.keys(mapped).length === 0) return { error: { general: [getErrorMessage(error)] } };
+  return {
+    error: {
+      ...mapped,
+      general: [unmapped.length > 0 ? unmapped.join(" ") : FIELDS_REFUSED_MESSAGE],
+    },
+  };
 }
 
 /** Reads an optional text field of a form: blank becomes `undefined`. */

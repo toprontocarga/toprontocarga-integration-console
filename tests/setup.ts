@@ -2,6 +2,7 @@ import "@testing-library/jest-dom";
 import { cleanup } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, vi } from "vitest";
 import { resetAdminBackend } from "./mocks/admin-backend";
+import { resetCatalogBackend } from "./mocks/catalog-backend";
 import { resetDevToolsBackend } from "./mocks/dev-tools-backend";
 import { server } from "./mocks/node";
 import { resetPersonaBackend } from "./mocks/persona-backend";
@@ -52,6 +53,7 @@ afterEach(() => {
   // After the admin reset: it puts the personas back into the account search
   resetPersonaBackend();
   resetSettingsBackend();
+  resetCatalogBackend();
   localStorage.clear();
   sessionStorage.clear();
 });

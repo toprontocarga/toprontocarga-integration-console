@@ -58,10 +58,7 @@ export function CommissionRatePanel({ result }: Readonly<CommissionRatePanelProp
         commission={commission}
         action={updateCommissionRate}
       />
-      <MutedText as="p">
-        O detalhe da cotação que a app do cliente mostra indica sempre 15 %: o backend ainda não
-        passa a comissão gravada ao cálculo da cotação.
-      </MutedText>
+      <MutedText as="p">As cotações novas da app do cliente usam a comissão em vigor.</MutedText>
     </Card>
   );
 }

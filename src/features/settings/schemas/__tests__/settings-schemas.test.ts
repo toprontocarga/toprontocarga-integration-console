@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { pricingCatalogSchema } from "@/features/settings/schemas/catalog.schema";
 import { commissionFormSchema } from "@/features/settings/schemas/commission.schema";
 import { operationalSettingsFormSchema } from "@/features/settings/schemas/operational-settings.schema";
 import {
@@ -127,34 +126,5 @@ describe("operationalSettingsFormSchema", () => {
       false,
     );
     expect(operationalSettingsFormSchema.safeParse({ "a.b": "4" }).success).toBe(false);
-  });
-});
-
-describe("pricingCatalogSchema", () => {
-  it("turns decimal kwanza tariffs into cents", () => {
-    const catalog = pricingCatalogSchema.parse({
-      vehicleTypes: [
-        {
-          code: "carro",
-          name: "Viatura ligeira",
-          maxCapacityKg: 800,
-          basePriceAoa: 3500.5,
-          pricePerKmAoa: 450,
-          maxVolumeM3: null,
-          isHeavyFreight: false,
-          isTruckCategory: false,
-          description: null,
-        },
-      ],
-      shipmentTypes: [],
-      cargoTypes: [],
-      serviceLevels: [],
-    });
-
-    expect(catalog.vehicleTypes[0]).toMatchObject({
-      code: "carro",
-      basePriceCents: 350_050,
-      pricePerKmCents: 45_000,
-    });
   });
 });

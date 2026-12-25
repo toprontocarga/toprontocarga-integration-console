@@ -2,7 +2,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { ApiError } from "@/lib/api/errors";
-import { actionFailure, optionalText, validationFailure } from "@/lib/actions/action-result";
+import {
+  actionFailure,
+  FIELDS_REFUSED_MESSAGE,
+  optionalText,
+  validationFailure,
+} from "@/lib/actions/action-result";
 import { logger } from "@/lib/logger";
 
 afterEach(() => {
@@ -61,6 +66,55 @@ describe("actionFailure", () => {
       error: { general: ["Ocorreu um erro inesperado. Tenta novamente."] },
     });
     expect(error).toHaveBeenCalledWith("Admin action failed unexpectedly", bug, { action: "x" });
+  });
+});
+
+describe("actionFailure with the form's fields", () => {
+  const refusal = (fieldErrors: { field: string; message: string }[]) =>
+    new ApiError("Validation failed", {
+      kind: "http",
+      service: "admin",
+      path: "admin/catalog/coupons",
+      status: 400,
+      code: "VALIDATION_ERROR",
+      fieldErrors,
+    });
+
+  it("puts each refused field under the form field it belongs to", () => {
+    vi.spyOn(logger, "warn").mockImplementation(() => {});
+    const error = refusal([
+      { field: "value", message: "Valor inválido." },
+      { field: "documents.1.documentTypeCode", message: "Repetido." },
+    ]);
+
+    expect(actionFailure(error, { action: "x" }, { fields: ["value", "documents"] })).toEqual({
+      error: {
+        value: ["Valor inválido."],
+        documents: ["Repetido."],
+        general: [FIELDS_REFUSED_MESSAGE],
+      },
+    });
+  });
+
+  it("keeps the messages of fields the form does not have in general", () => {
+    vi.spyOn(logger, "warn").mockImplementation(() => {});
+    const error = refusal([
+      { field: "value", message: "Valor inválido." },
+      { field: "role", message: "Perfil inválido." },
+    ]);
+
+    expect(actionFailure(error, { action: "x" }, { fields: ["value"] })).toEqual({
+      error: { value: ["Valor inválido."], general: ["Perfil inválido."] },
+    });
+  });
+
+  it("falls back to the backend message when no refused field is in the form", () => {
+    vi.spyOn(logger, "warn").mockImplementation(() => {});
+    const error = refusal([{ field: "role", message: "Perfil inválido." }]);
+
+    expect(actionFailure(error, { action: "x" }, { fields: ["value"] })).toEqual({
+      error: { general: ["Validation failed"] },
+    });
   });
 });
 

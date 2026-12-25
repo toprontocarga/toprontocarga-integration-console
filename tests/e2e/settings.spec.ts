@@ -32,15 +32,19 @@ test.describe("Configurações", () => {
     ).toBeVisible();
   });
 
-  test("lists the catalogs the customer app receives, read-only", async ({ page }) => {
+  test("opens the catalogs on the vehicle types, with their editing forms", async ({ page }) => {
     await page.goto("/settings");
     await page
       .getByRole("navigation", { name: "Áreas de configuração" })
       .getByRole("link", { name: "Catálogos" })
       .click();
 
-    const vehicles = page.getByRole("table", { name: "Tipos de veículo" });
-    await expect(vehicles.getByRole("row", { name: /camiao/ })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Gravar/ })).toHaveCount(0);
+    const catalogs = page.getByRole("navigation", { name: "Catálogos" });
+    await expect(catalogs.getByRole("link", { name: "Tipos de veículo" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(page.getByRole("article", { name: "Camião" })).toBeVisible();
+    await expect(page.locator("summary", { hasText: "Novo tipo de veículo" })).toBeVisible();
   });
 });

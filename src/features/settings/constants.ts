@@ -2,7 +2,7 @@ import type { BadgeVariant } from "@/components/ui/Badge";
 import type { ProviderCappedKey, WalletLimitAmountKey } from "./schemas/wallet-limits.schema";
 import type { SettingSource, SettingsTabId, WalletType } from "./types";
 
-/** Tabs of the settings page. The catalogs are read-only until the backend has admin routes. */
+/** Tabs of the settings page; "Catálogos" has its own sub-tabs (`?catalog=`). */
 export const SETTINGS_TABS = [
   { id: "operational", label: "Parâmetros operacionais" },
   { id: "commission", label: "Comissão" },
@@ -44,14 +44,13 @@ export const OPERATIONAL_SETTING_GROUPS: readonly {
   { id: "documents", prefix: "document", label: "Documentos do motorista" },
   { id: "delivery", prefix: "delivery", label: "Entrega" },
   { id: "ratings", prefix: "rating", label: "Avaliações" },
-  {
-    id: "withdrawals",
-    prefix: "withdrawal",
-    label: "Levantamentos do motorista",
-    note: "A app do motorista calcula o levantamento com estes valores (UC-MOT-18), não com os limites da carteira DRIVER.",
-  },
   { id: "emergency", prefix: "emergency", label: "Números de emergência" },
-  { id: "driver-withdrawals", prefix: "driverWithdrawal", label: "Desistências de frete" },
+  {
+    id: "driver-withdrawals",
+    prefix: "driverWithdrawal",
+    label: "Desistências de frete",
+    note: "Fretes aceites e largados pelo motorista. Os levantamentos de dinheiro seguem os limites da carteira Motorista, em «Limites de carteira».",
+  },
 ];
 
 export const OTHER_SETTINGS_GROUP = { id: "other", label: "Outros" } as const;
