@@ -1,10 +1,10 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
+import type { CatalogSectionData } from "@/features/catalogs";
 import { SettingsTabs } from "@/features/settings/components/SettingsTabs";
 import { SettingsView } from "@/features/settings/components/SettingsView";
 import { WalletLimitsHistory } from "@/features/settings/components/WalletLimitsHistory";
-import { pricingCatalogSchema } from "@/features/settings/schemas/catalog.schema";
 import { commissionRateSchema } from "@/features/settings/schemas/commission.schema";
 import { operationalSettingListSchema } from "@/features/settings/schemas/operational-settings.schema";
 import {
@@ -58,11 +58,42 @@ async function getSettingsTab(
         ),
       };
     case "catalog":
-      return { tab, catalog: await fromBackend("customer/pricing/catalog", pricingCatalogSchema) };
+      return { tab, catalog: vehicleTypesCatalog };
   }
 }
 
 const failed = { status: "error", message: "A API admin não respondeu em 10 s." } as const;
+
+/** The catalogs feature reads its own routes; here only its view inside the tab matters. */
+const vehicleTypesCatalog: CatalogSectionData = {
+  section: "vehicle-types",
+  vehicleTypes: {
+    status: "ok",
+    value: [
+      {
+        id: "vehicle-type-camiao",
+        code: "camiao",
+        name: "Camião",
+        description: null,
+        iconUrl: null,
+        maxCapacityKg: 30_000,
+        maxVolumeM3: null,
+        isHeavyFreight: true,
+        isTruckCategory: true,
+        basePriceCents: 2_500_000,
+        pricePerKmCents: 220_000,
+        hasTariff: true,
+        isActive: true,
+        usage: {
+          vehicleCount: 0,
+          activeFreightCount: 0,
+          documentRuleCount: 1,
+          onlyCompatibleForCargoTypeCodes: [],
+        },
+      },
+    ],
+  },
+};
 
 function version(number: number, depositMinCents: number | null): WalletLimitVersion {
   return {
@@ -110,8 +141,10 @@ describe("SettingsView", () => {
     render(<SettingsView data={await getSettingsTab("operational", "CUSTOMER")} />);
 
     expect(screen.getByRole("form", { name: "Matching" })).toBeInTheDocument();
-    expect(screen.getByRole("form", { name: "Levantamentos do motorista" })).toHaveTextContent(
-      "não com os limites da carteira DRIVER",
+    // The money withdrawal settings left the backend: they follow the DRIVER wallet limits
+    expect(screen.queryByRole("form", { name: "Levantamentos do motorista" })).toBeNull();
+    expect(screen.getByRole("form", { name: "Desistências de frete" })).toHaveTextContent(
+      "Os levantamentos de dinheiro seguem os limites da carteira Motorista",
     );
     expect(screen.getByRole("form", { name: "Números de emergência" })).toBeInTheDocument();
   });
@@ -121,6 +154,10 @@ describe("SettingsView", () => {
 
     expect(screen.getByText("15 %")).toBeInTheDocument();
     expect(screen.getByText("Do .env ou por omissão")).toBeInTheDocument();
+    expect(
+      screen.getByText("As cotações novas da app do cliente usam a comissão em vigor."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/indica sempre 15 %/)).toBeNull();
     expect(screen.getByRole("form", { name: "Comissão da plataforma" })).toBeInTheDocument();
   });
 
@@ -136,29 +173,30 @@ describe("SettingsView", () => {
     expect(screen.getByText(/Primeira versão gravada/)).toBeInTheDocument();
   });
 
-  it("explains, on the driver wallet, which limits the driver app really uses", async () => {
+  it("says, on the driver wallet, that the driver app withdraws with these limits", async () => {
     render(<SettingsView data={await getSettingsTab("wallet-limits", "DRIVER")} />);
 
-    expect(screen.getByText(/A app do motorista calcula o levantamento/)).toBeInTheDocument();
+    expect(
+      screen.getByText("O levantamento do motorista na app usa estes limites (UC-ADM-23)."),
+    ).toBeInTheDocument();
     expect(
       screen.getByText("Em vigor: valores iniciais do código (nenhuma versão gravada)."),
     ).toBeVisible();
     expect(screen.getByText("Nenhuma versão gravada")).toBeInTheDocument();
   });
 
-  it("lists the active catalogs, read-only", async () => {
+  it("shows the active catalog sub-tab with its editing forms", async () => {
     render(<SettingsView data={await getSettingsTab("catalog", "CUSTOMER")} />);
 
-    const vehicles = screen.getByRole("table", { name: "Tipos de veículo" });
-    const truck = within(vehicles).getByRole("row", { name: /camiao/ });
+    const sections = screen.getByRole("navigation", { name: "Catálogos" });
+    expect(within(sections).getByRole("link", { name: "Tipos de veículo" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    const truck = screen.getByRole("article", { name: "Camião" });
     expect(truck).toHaveTextContent(/30\s000 kg/);
     expect(truck).toHaveTextContent(/25\s000,00\sKz/);
-    const cargo = screen.getByRole("table", { name: "Tipos de carga" });
-    expect(within(cargo).getByRole("row", { name: /FTL/ })).toHaveTextContent("camiao");
-    expect(within(cargo).getByRole("row", { name: /medio/ })).toHaveTextContent(
-      "Qualquer um com capacidade",
-    );
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getByRole("form", { name: "Novo tipo de veículo" })).toBeInTheDocument();
   });
 
   it("shows each failing read in place of its panel", () => {
@@ -168,8 +206,12 @@ describe("SettingsView", () => {
     rerender(<SettingsView data={{ tab: "commission", commission: failed }} />);
     expect(screen.getByText("Não foi possível carregar a comissão")).toBeInTheDocument();
 
-    rerender(<SettingsView data={{ tab: "catalog", catalog: failed }} />);
-    expect(screen.getByText("Não foi possível carregar os catálogos")).toBeInTheDocument();
+    rerender(
+      <SettingsView
+        data={{ tab: "catalog", catalog: { section: "coupons", coupons: failed, readAt: 0 } }}
+      />,
+    );
+    expect(screen.getByText("Não foi possível carregar os cupões")).toBeInTheDocument();
 
     rerender(
       <SettingsView

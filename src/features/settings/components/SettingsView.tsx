@@ -1,5 +1,5 @@
+import { CatalogView } from "@/features/catalogs";
 import type { SettingsTabData } from "../types";
-import { CatalogPanel } from "./CatalogPanel";
 import { CommissionRatePanel } from "./CommissionRatePanel";
 import { OperationalSettingsPanel } from "./OperationalSettingsPanel";
 import { WalletLimitsPanel } from "./WalletLimitsPanel";
@@ -20,6 +20,6 @@ export function SettingsView({ data }: Readonly<{ data: SettingsTabData }>) {
         />
       );
     case "catalog":
-      return <CatalogPanel result={data.catalog} />;
+      return <CatalogView data={data.catalog} />;
   }
 }

@@ -2,6 +2,7 @@ import "@testing-library/jest-dom";
 import { cleanup } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, vi } from "vitest";
 import { resetAdminBackend } from "./mocks/admin-backend";
+import { resetCatalogBackend } from "./mocks/catalog-backend";
 import { server } from "./mocks/node";
 import { resetSettingsBackend } from "./mocks/settings-backend";
 
@@ -47,6 +48,7 @@ afterEach(() => {
   server.resetHandlers();
   resetAdminBackend();
   resetSettingsBackend();
+  resetCatalogBackend();
   localStorage.clear();
   sessionStorage.clear();
 });

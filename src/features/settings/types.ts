@@ -1,6 +1,7 @@
 import type { z } from "zod";
+import type { CatalogSectionData } from "@/features/catalogs";
+import type { LoadResult } from "@/lib/api/load-result";
 import type { SETTINGS_TABS } from "./constants";
-import type { pricingCatalogSchema } from "./schemas/catalog.schema";
 import type { commissionRateSchema } from "./schemas/commission.schema";
 import type {
   operationalSettingSchema,
@@ -20,10 +21,8 @@ export type CommissionRate = z.infer<typeof commissionRateSchema>;
 export type WalletType = z.infer<typeof walletTypeSchema>;
 export type WalletLimitVersion = z.infer<typeof walletLimitVersionSchema>;
 export type WalletLimitsOverview = z.infer<typeof walletLimitsOverviewSchema>;
-export type PricingCatalog = z.infer<typeof pricingCatalogSchema>;
 
-/** A backend read as the page received it: a failing route shows its error in its own panel. */
-export type LoadResult<T> = { status: "ok"; value: T } | { status: "error"; message: string };
+export type { LoadResult };
 
 /** A group of operational parameters, shown and saved together. */
 export interface OperationalSettingGroup {
@@ -43,4 +42,4 @@ export type SettingsTabData =
       overview: LoadResult<WalletLimitsOverview[]>;
       history: LoadResult<WalletLimitVersion[]>;
     }
-  | { tab: "catalog"; catalog: LoadResult<PricingCatalog> };
+  | { tab: "catalog"; catalog: CatalogSectionData };

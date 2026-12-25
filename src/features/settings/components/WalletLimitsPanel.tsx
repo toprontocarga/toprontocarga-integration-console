@@ -74,8 +74,7 @@ export function WalletLimitsPanel({
       <LinkTabs tabs={tabs} activeTab={walletType} label="Tipo de carteira" variant="segmented" />
       {walletType === "DRIVER" && (
         <MutedText as="p">
-          A app do motorista calcula o levantamento com os parâmetros operacionais «Levantamentos do
-          motorista» (UC-MOT-18), não com estes limites.
+          O levantamento do motorista na app usa estes limites (UC-ADM-23).
         </MutedText>
       )}
       <CurrentLimits walletType={walletType} walletLabel={walletLabel} overview={overview} />

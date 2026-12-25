@@ -10,7 +10,10 @@ export interface OperationalSettingsPanelProps {
   result: LoadResult<OperationalSetting[]>;
 }
 
-/** UC-ADM-12: matching, scheduling, proofs, documents, withdrawals and the other parameters. */
+/**
+ * UC-ADM-12: matching, scheduling, proofs, documents, freight withdrawals and the other
+ * parameters. Money withdrawals follow the wallet limits (UC-ADM-23), not these parameters.
+ */
 export function OperationalSettingsPanel({ result }: Readonly<OperationalSettingsPanelProps>) {
   if (result.status === "error") {
     return (

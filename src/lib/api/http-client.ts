@@ -28,11 +28,33 @@ export interface ApiResponse<T> {
   status: number;
 }
 
-/** Error body of the backend (RFC 9457 problem+json from its global exception filter). */
+const fieldErrorSchema = z.object({ field: z.string(), message: z.string() });
+
+/**
+ * Error body of the backend (RFC 9457 problem+json from its global exception filter). Refused
+ * fields come in `errors` (Zod validation) or in `details.issues` (domain rules such as the
+ * coupon terms).
+ */
 const problemSchema = z.object({
   detail: z.string().optional(),
   code: z.string().optional(),
+  errors: z.array(fieldErrorSchema).optional().catch(undefined),
+  details: z
+    .object({ issues: z.array(fieldErrorSchema).optional().catch(undefined) })
+    .optional()
+    .catch(undefined),
 });
+
+/** Detail the backend sends with every Zod validation error: the field messages say more. */
+const GENERIC_VALIDATION_DETAIL = "Validation failed";
+
+function problemMessage(problem: z.infer<typeof problemSchema>): string | undefined {
+  const fieldErrors = problem.errors ?? [];
+  if (fieldErrors.length > 0 && (!problem.detail || problem.detail === GENERIC_VALIDATION_DETAIL)) {
+    return fieldErrors.map((error) => error.message).join(" ");
+  }
+  return problem.detail;
+}
 
 const SERVICE_BASE_URL: Record<ApiService, () => string> = {
   customer: () => env.CUSTOMER_API_URL,
@@ -94,12 +116,15 @@ export async function apiRequest<T>(options: ApiRequestOptions<T>): Promise<ApiR
 
   if (!response.ok) {
     const problem = problemSchema.safeParse(payload);
-    const detail = problem.success ? problem.data.detail : undefined;
+    const detail = problem.success ? problemMessage(problem.data) : undefined;
     throw new ApiError(detail ?? `A API ${service} respondeu com o erro ${response.status}.`, {
       ...details,
       kind: "http",
       status: response.status,
       code: problem.success ? problem.data.code : undefined,
+      fieldErrors: problem.success
+        ? [...(problem.data.errors ?? []), ...(problem.data.details?.issues ?? [])]
+        : undefined,
     });
   }
 

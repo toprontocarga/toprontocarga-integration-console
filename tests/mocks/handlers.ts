@@ -1,5 +1,6 @@
 import { http } from "msw";
 import { adminBackendHandlers } from "./admin-backend";
+import { catalogBackendHandlers } from "./catalog-backend";
 import { envelope, problem } from "./envelope";
 import { settingsBackendHandlers } from "./settings-backend";
 
@@ -89,4 +90,5 @@ export const handlers = [
 
   ...adminBackendHandlers,
   ...settingsBackendHandlers,
+  ...catalogBackendHandlers,
 ];
