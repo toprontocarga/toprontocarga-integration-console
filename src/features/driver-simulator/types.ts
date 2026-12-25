@@ -1,6 +1,7 @@
 import type { z } from "zod";
 import type { FreightChatResult, FreightDetail } from "@/features/freights";
 import type { Persona } from "@/features/personas";
+import type { SupportConversationDetail } from "@/features/support";
 import type {
   botSimulationSchema,
   customerRatingStatusSchema,
@@ -41,7 +42,13 @@ export interface DriverSimulation {
   trip: DriverTrip | null;
   /** Failure while looking for the latest trip; the rest of the page still works. */
   tripError?: string;
+  support: DriverSupportResult;
 }
+
+/** The persona's latest support conversation (UC-MOT-34), `null` before the first one. */
+export type DriverSupportResult =
+  | { status: "ok"; conversation: SupportConversationDetail | null }
+  | { status: "error"; message: string };
 
 export type OffersResult =
   { status: "ok"; offers: DriverOffer[]; fetchedAt: string } | { status: "error"; message: string };

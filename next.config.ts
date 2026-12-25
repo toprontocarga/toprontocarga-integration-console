@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   // Self-contained server for the Docker image (see Dockerfile)
   output: "standalone",
   poweredByHeader: false,
+  // The support bridge's WebSocket client runs in Node as published: once bundled, its `ws`
+  // dependency cannot mask the frames it sends, and the gateway never gets the handshake
+  serverExternalPackages: ["socket.io-client"],
 
   // Security headers. The browser only talks to this server: the backend APIs are called
   // server-side, so connect-src stays on 'self'.

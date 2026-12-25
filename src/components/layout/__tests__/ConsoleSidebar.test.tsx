@@ -24,11 +24,25 @@ describe("ConsoleSidebar", () => {
   it("shows later modules disabled with a coming soon tag", () => {
     render(<ConsoleSidebar />);
 
+    const general = screen.getByRole("navigation", { name: "Geral" });
+    const guides = within(general).getByText("Guias").closest("[aria-disabled]");
+    expect(guides).toHaveAttribute("aria-disabled", "true");
+    expect(guides).toHaveTextContent("Brevemente");
+    expect(within(general).queryByRole("link", { name: /Guias/ })).not.toBeInTheDocument();
+  });
+
+  it("links support, disputes and incidents in the operation section", () => {
+    render(<ConsoleSidebar />);
+
     const operations = screen.getByRole("navigation", { name: "Operação" });
-    const support = within(operations).getByText("Suporte").closest("[aria-disabled]");
-    expect(support).toHaveAttribute("aria-disabled", "true");
-    expect(support).toHaveTextContent("Brevemente");
-    expect(within(operations).queryByRole("link", { name: /Suporte/ })).not.toBeInTheDocument();
+    for (const [name, href] of [
+      ["Suporte", "/support"],
+      ["Disputas", "/disputes"],
+      ["Incidentes", "/incidents"],
+    ]) {
+      expect(within(operations).getByRole("link", { name })).toHaveAttribute("href", href);
+    }
+    expect(within(operations).queryByText("Brevemente")).not.toBeInTheDocument();
   });
 
   it("links the personas and both simulators", () => {

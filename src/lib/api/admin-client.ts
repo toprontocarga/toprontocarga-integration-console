@@ -24,6 +24,19 @@ function getAdminSession(): AdminSessionManager {
   return globalForAdmin.consoleAdminSession;
 }
 
+/**
+ * Access token of the service admin, for the server's own WebSocket to the admin API (support in
+ * real time). It never leaves the server: the browser gets the events, not the token.
+ */
+export function getAdminAccessToken(): Promise<string> {
+  return getAdminSession().getAccessToken();
+}
+
+/** Drops a token the backend refused, so the next `getAdminAccessToken` starts a new session. */
+export function invalidateAdminAccessToken(token: string): void {
+  getAdminSession().invalidate(token);
+}
+
 export type AdminRequestOptions<T> = Omit<ApiRequestOptions<T>, "service" | "accessToken">;
 
 /**

@@ -6,6 +6,7 @@ import type { BotListResult, DriverSimulation } from "../types";
 import { isInService } from "../utils";
 import { BotPanel } from "./BotPanel";
 import { DriverStatusPanel } from "./DriverStatusPanel";
+import { DriverSupportPanel } from "./DriverSupportPanel";
 import { OffersPanel } from "./OffersPanel";
 import { TripPanel } from "./TripPanel";
 import { driverSimStyles } from "./driver-simulator.styles";
@@ -30,7 +31,7 @@ export interface DriverSimulatorViewProps {
   bot: BotListResult;
 }
 
-/** The console as a driver: online, offers, the trip step by step with GPS, chat and rating. */
+/** The console as a driver: online, offers, the trip with GPS, chat, rating and support. */
 export function DriverSimulatorView({ simulation, bot }: Readonly<DriverSimulatorViewProps>) {
   const { persona, status, trip } = simulation;
   const busy = trip ? isInService(trip.freight.status) : false;
@@ -70,6 +71,9 @@ export function DriverSimulatorView({ simulation, bot }: Readonly<DriverSimulato
             <MutedText as="p">Sem viagem: aceita uma oferta para começar.</MutedText>
           )
         )}
+      </Panel>
+      <Panel id="driver-support-title" title="Suporte">
+        <DriverSupportPanel personaId={persona.userId} support={simulation.support} />
       </Panel>
       <Panel id="driver-bot-title" title="Bot no backend">
         <BotPanel personaId={persona.userId} result={bot} />

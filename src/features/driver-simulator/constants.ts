@@ -74,3 +74,18 @@ export const BOT_PHASE_LABELS: Readonly<Record<string, string>> = {
 };
 
 export const BOT_LIST_LIMIT = 10;
+
+/**
+ * Topics the driver app offers (UC-MOT-34), for the driver simulator. A safety situation is not
+ * here: the app sends it to "Relatar incidente" (UC-MOT-22).
+ */
+export const DRIVER_SUPPORT_TOPICS: readonly { id: string; label: string }[] = [
+  { id: "ACTIVE_FREIGHT", label: "Frete em curso" },
+  { id: "PAYMENTS_EARNINGS", label: "Pagamento / ganhos" },
+  { id: "DOCUMENTS", label: "Documentos" },
+  { id: "ACCOUNT", label: "Conta" },
+  { id: "OTHER", label: "Outro" },
+];
+
+/** Longest message the driver API takes (`SUPPORT_MESSAGE_MAX_LENGTH` in the backend). */
+export const DRIVER_SUPPORT_MESSAGE_MAX_LENGTH = 2000;

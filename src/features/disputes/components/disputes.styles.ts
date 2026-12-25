@@ -1,0 +1,18 @@
+export const disputeStyles = {
+  card: "flex flex-col gap-4 p-5",
+  section: "flex flex-col gap-3",
+  grid: "grid grid-cols-1 gap-4 lg:grid-cols-2",
+  details: "flex flex-col",
+  tableWrapper: "border-border overflow-x-auto rounded-xl border",
+  table: "w-full min-w-[760px] border-collapse text-left text-xs",
+  th: "text-text-muted bg-surface-muted px-3 py-2 font-medium",
+  td: "border-border border-t px-3 py-2 align-top",
+  mono: "font-mono text-[11px]",
+  link: "text-primary font-medium underline-offset-2 hover:underline",
+  badges: "flex flex-wrap gap-1",
+  description: "text-text-base text-xs break-words whitespace-pre-line",
+  timeline: "border-border ml-2 flex flex-col gap-4 border-l pl-5",
+  timelineItem: "relative flex flex-col gap-0.5",
+  timelineDot: "bg-primary absolute top-1 -left-[25.5px] size-2.5 rounded-full",
+  photos: "flex flex-wrap gap-3",
+} as const;

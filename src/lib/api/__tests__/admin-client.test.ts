@@ -5,7 +5,7 @@ import { http } from "msw";
 import { server } from "@/tests/mocks/node";
 import { problem } from "@/tests/mocks/handlers";
 import { adminUserSchema } from "../admin-auth.schema";
-import { adminRequest } from "../admin-client";
+import { adminRequest, getAdminAccessToken, invalidateAdminAccessToken } from "../admin-client";
 
 let logins: number;
 
@@ -82,5 +82,25 @@ describe("adminRequest", () => {
       status: 403,
     });
     expect(logins).toBe(1);
+  });
+});
+
+describe("getAdminAccessToken", () => {
+  it("shares the service admin's session with adminRequest", async () => {
+    const token = await getAdminAccessToken();
+    await adminRequest({ path: "admin/auth/me", schema: adminUserSchema });
+
+    expect(token).toEqual(expect.any(String));
+    expect(await getAdminAccessToken()).toBe(token);
+    expect(logins).toBe(1);
+  });
+
+  it("logs in again after the token is dropped", async () => {
+    const token = await getAdminAccessToken();
+
+    invalidateAdminAccessToken(token);
+    await getAdminAccessToken();
+
+    expect(logins).toBe(2);
   });
 });

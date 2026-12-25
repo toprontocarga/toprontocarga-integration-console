@@ -11,4 +11,7 @@ export const ROUTES = {
   payments: "/payments",
   accountRecovery: "/account-recovery",
   settings: "/settings",
+  support: "/support",
+  disputes: "/disputes",
+  incidents: "/incidents",
 } as const;

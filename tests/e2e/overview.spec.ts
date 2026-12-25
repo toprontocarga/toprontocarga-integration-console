@@ -32,9 +32,14 @@ test.describe("Visão geral", () => {
   test("lists the later modules as coming soon", async ({ page }) => {
     await page.goto("/");
 
+    const general = page.getByRole("navigation", { name: "Geral" });
+    await expect(general).toContainText("Guias");
+    await expect(general.getByRole("link", { name: /Guias/ })).toHaveCount(0);
     const operations = page.getByRole("navigation", { name: "Operação" });
-    await expect(operations).toContainText("Suporte");
-    await expect(operations.getByRole("link", { name: /Suporte/ })).toHaveCount(0);
+    await expect(operations.getByRole("link", { name: "Suporte" })).toHaveAttribute(
+      "href",
+      "/support",
+    );
     const simulators = page.getByRole("navigation", { name: "Simuladores" });
     await expect(simulators.getByRole("link")).toHaveCount(2);
   });

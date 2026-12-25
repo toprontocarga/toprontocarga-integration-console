@@ -103,9 +103,15 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     title: "Operação",
     items: [
       { key: "freights", kind: "link", label: "Fretes", icon: Package, href: ROUTES.freights },
-      { key: "support", kind: "comingSoon", label: "Suporte", icon: Headset },
-      { key: "disputes", kind: "comingSoon", label: "Disputas", icon: Scale },
-      { key: "incidents", kind: "comingSoon", label: "Incidentes", icon: CircleAlert },
+      { key: "support", kind: "link", label: "Suporte", icon: Headset, href: ROUTES.support },
+      { key: "disputes", kind: "link", label: "Disputas", icon: Scale, href: ROUTES.disputes },
+      {
+        key: "incidents",
+        kind: "link",
+        label: "Incidentes",
+        icon: CircleAlert,
+        href: ROUTES.incidents,
+      },
       {
         key: "settings",
         kind: "link",

@@ -394,6 +394,18 @@ function tokenSubject(token: string): string | null {
   }
 }
 
+/** The persona behind a request's token, for the other fake backends (support). */
+export function requestPersona(
+  request: Request,
+  kind: PersonaKind,
+): { userId: string; name: string } | null {
+  const header = request.headers.get("Authorization");
+  const subject = header?.startsWith("Bearer ") ? tokenSubject(header.slice(7)) : null;
+  const persona = subject ? findPersona(subject) : undefined;
+  if (!persona || persona.kind !== kind) return null;
+  return { userId: persona.user.id, name: personaName(persona) };
+}
+
 interface PersonaContext {
   request: Request;
   params: PathParams;
