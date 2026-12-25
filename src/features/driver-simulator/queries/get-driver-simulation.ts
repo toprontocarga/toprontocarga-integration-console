@@ -16,6 +16,7 @@ import {
 } from "../schemas/driver-simulator.schema";
 import type { BotListResult, DriverSimulation, DriverTrip, OffersResult } from "../types";
 import { isDelivered, tripStartedAt } from "../utils";
+import { getDriverSupport } from "./get-driver-support";
 
 /** `GET driver/status` as the persona: online or not and why it cannot enter matching. */
 async function getDriverStatus(personaId: string): Promise<DriverSimulation["status"]> {
@@ -101,11 +102,18 @@ async function getLatestTrip(
 
 /** Everything the driver simulator shows for one persona, read on the server. */
 export async function getDriverSimulation(persona: Persona): Promise<DriverSimulation> {
-  const [status, latest] = await Promise.all([
+  const [status, latest, support] = await Promise.all([
     getDriverStatus(persona.userId),
     getLatestTrip(persona.userId),
+    getDriverSupport(persona.userId),
   ]);
-  return { persona, status, trip: latest.trip, ...(latest.error && { tripError: latest.error }) };
+  return {
+    persona,
+    status,
+    trip: latest.trip,
+    ...(latest.error && { tripError: latest.error }),
+    support,
+  };
 }
 
 /** Offers near the persona (`GET driver/freights/offers`), for the page's polling. */

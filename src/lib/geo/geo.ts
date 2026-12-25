@@ -60,3 +60,8 @@ export function pointsAlong(from: GeoPoint, to: GeoPoint, count: number): GeoPoi
 export function formatPoint(point: GeoPoint): string {
   return `${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}`;
 }
+
+/** OpenStreetMap page centred on the point, for a location the backend sent. */
+export function mapHref(point: GeoPoint): string {
+  return `https://www.openstreetmap.org/?mlat=${point.lat}&mlon=${point.lng}#map=17/${point.lat}/${point.lng}`;
+}

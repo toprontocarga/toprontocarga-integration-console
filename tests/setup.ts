@@ -7,6 +7,7 @@ import { resetDevToolsBackend } from "./mocks/dev-tools-backend";
 import { server } from "./mocks/node";
 import { resetPersonaBackend } from "./mocks/persona-backend";
 import { resetSettingsBackend } from "./mocks/settings-backend";
+import { resetSupportBackend } from "./mocks/support-backend";
 
 // Node >= 22 expõe um `localStorage` global nativo que, sem `--localstorage-file`,
 // é `undefined` e sobrepõe-se ao do jsdom. Garantimos um Storage em memória.
@@ -54,6 +55,7 @@ afterEach(() => {
   resetPersonaBackend();
   resetSettingsBackend();
   resetCatalogBackend();
+  resetSupportBackend();
   localStorage.clear();
   sessionStorage.clear();
 });

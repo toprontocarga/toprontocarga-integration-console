@@ -5,6 +5,7 @@ import { devToolsBackendHandlers } from "./dev-tools-backend";
 import { envelope, problem } from "./envelope";
 import { personaBackendHandlers } from "./persona-backend";
 import { settingsBackendHandlers } from "./settings-backend";
+import { supportBackendHandlers } from "./support-backend";
 
 /**
  * Fake backend for unit tests, E2E and local work with API_MOCKING=enabled. Routes match any
@@ -95,4 +96,5 @@ export const handlers = [
   ...personaBackendHandlers,
   ...settingsBackendHandlers,
   ...catalogBackendHandlers,
+  ...supportBackendHandlers,
 ];
