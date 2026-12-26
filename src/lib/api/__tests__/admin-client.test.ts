@@ -4,6 +4,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { http } from "msw";
 import { server } from "@/tests/mocks/node";
 import { problem } from "@/tests/mocks/handlers";
+import { authorizeConsoleCall } from "@/lib/auth/console-session";
+import { ApiError } from "../errors";
 import { adminUserSchema } from "../admin-auth.schema";
 import { adminRequest, getAdminAccessToken, invalidateAdminAccessToken } from "../admin-client";
 
@@ -25,6 +27,30 @@ afterEach(() => {
 });
 
 describe("adminRequest", () => {
+  it("never reaches the backend without a console session", async () => {
+    const refused = new ApiError("A tua sessão na consola terminou. Entra de novo.", {
+      kind: "unauthenticated",
+      service: "admin",
+      path: "admin/auth/me",
+      status: 401,
+    });
+    vi.mocked(authorizeConsoleCall).mockRejectedValueOnce(refused);
+    let requests = 0;
+    server.events.on("request:start", () => {
+      requests += 1;
+    });
+
+    await expect(adminRequest({ path: "admin/auth/me", schema: adminUserSchema })).rejects.toBe(
+      refused,
+    );
+    expect(authorizeConsoleCall).toHaveBeenCalledWith({
+      service: "admin",
+      path: "admin/auth/me",
+      method: undefined,
+    });
+    expect(requests).toBe(0);
+  });
+
   it("calls the admin API as the service admin", async () => {
     const { data } = await adminRequest({ path: "admin/auth/me", schema: adminUserSchema });
 

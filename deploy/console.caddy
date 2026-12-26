@@ -1,13 +1,9 @@
 # Consola de integração. Instalado pelo deploy.sh em /opt/toprontocarga/caddy/sites/ e lido
 # pelo Caddyfile do backend (import sites/*.caddy).
 #
-# basic_auth: uma linha por pessoa da equipa em /opt/toprontocarga/caddy/console-users.caddy,
-# no formato "nome hash" (hash de `caddy hash-password`). Nunca no repositório.
+# O acesso é pelo login da própria consola (CONSOLE_USERS no .env da consola), não pelo Caddy.
 
 consola.hml.toprontocarga.com {
-	basic_auth {
-		import /etc/caddy/console-users.caddy
-	}
 	header X-Robots-Tag "noindex, nofollow"
 	reverse_proxy console:3000
 }

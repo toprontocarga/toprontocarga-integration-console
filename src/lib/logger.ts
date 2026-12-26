@@ -1,6 +1,6 @@
 import { env } from "@/lib/env";
 
-type LogLevel = "info" | "warn" | "error";
+type LogLevel = "info" | "audit" | "warn" | "error";
 
 export type LogContext = Record<string, unknown>;
 
@@ -18,12 +18,14 @@ function write(level: LogLevel, message: string, context?: LogContext) {
   // Single sink for the whole app — plug an error-tracking service (e.g. Sentry) in here.
   if (level === "error") console.error(entry);
   else if (level === "warn") console.warn(entry);
-  else if (env.NODE_ENV !== "production") console.info(entry);
+  else if (level === "audit" || env.NODE_ENV !== "production") console.info(entry);
 }
 
 /** Structured logger: use instead of calling `console.*` directly. */
 export const logger = {
   info: (message: string, context?: LogContext) => write("info", message, context),
+  /** Who did what in the console (logins, changes sent to the backend): written in production too. */
+  audit: (message: string, context?: LogContext) => write("audit", message, context),
   warn: (message: string, context?: LogContext) => write("warn", message, context),
   error: (message: string, error?: unknown, context?: LogContext) =>
     write("error", message, {

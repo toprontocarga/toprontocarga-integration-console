@@ -43,6 +43,6 @@ describe("guide content", () => {
     expect(text).not.toMatch(/[A-Z2-7]{26,}/); // TOTP secrets
     expect(text).not.toMatch(/\w@\d{4,}/); // seed-style passwords such as Name@123456
     expect(text).not.toMatch(/palavra-passe:|password|senha:/i);
-    expect(text).not.toMatch(/equipa-cliente|equipa-motorista/); // basic_auth users
+    expect(text).not.toMatch(/equipa-cliente|equipa-motorista/); // console usernames
   });
 });

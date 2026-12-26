@@ -20,6 +20,10 @@ export default defineConfig({
       CONSOLE_ADMIN_EMAIL: "consola@topronto.ao",
       CONSOLE_ADMIN_PASSWORD: "Consola-Teste-2026",
       CONSOLE_ADMIN_TOTP_SECRET: "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      // Test-only login `backend` (tests/fixtures/console-users.ts)
+      CONSOLE_USERS:
+        "backend:scrypt.geG-7ppyqecW2CqXUt1NVw.UpBB6cA8LOGOPdR92JUoyYjoqoY_mwoEpouJbKuBoQA",
+      CONSOLE_SESSION_SECRET: "test-session-secret-with-at-least-32-chars",
       API_MOCKING: "disabled",
       NEXT_PUBLIC_ENVIRONMENT_LABEL: "TEST",
     },

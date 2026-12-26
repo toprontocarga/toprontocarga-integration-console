@@ -5,9 +5,11 @@ import type { ApiService } from "@/lib/api/services";
  * - `timeout`: no answer within the time limit;
  * - `http`: the API answered with an error status (`status` and `code` come from it);
  * - `invalid-response`: the answer does not match the expected contract;
- * - `configuration`: the console itself is set up wrong (e.g. the service admin has no TOTP).
+ * - `configuration`: the console itself is set up wrong (e.g. the service admin has no TOTP);
+ * - `unauthenticated`: nobody is logged in to the console, so the call was not made.
  */
-export type ApiErrorKind = "network" | "timeout" | "http" | "invalid-response" | "configuration";
+export type ApiErrorKind =
+  "network" | "timeout" | "http" | "invalid-response" | "configuration" | "unauthenticated";
 
 /** One field the backend refused, e.g. `{ field: "basePriceAoa", message: "..." }`. */
 export interface ApiFieldError {

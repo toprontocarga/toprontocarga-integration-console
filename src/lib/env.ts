@@ -2,6 +2,7 @@ import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
 import { DEFAULT_API_DOCS_URLS } from "@/constants/api-docs";
 import { API_URL_GUARD_MESSAGE, isAllowedApiUrl } from "@/lib/api-url-guard";
+import { consoleUsersSchema } from "@/lib/auth/console-users";
 
 /** Backend origin; any path is dropped because the HTTP client adds `/api/v1`. */
 const apiUrl = z
@@ -36,6 +37,12 @@ export const env = createEnv({
     CONSOLE_ADMIN_EMAIL: z.email().transform((value) => value.toLowerCase()),
     CONSOLE_ADMIN_PASSWORD: z.string().min(12),
     CONSOLE_ADMIN_TOTP_SECRET: totpSecret,
+    // Who can log in to the console: `user:hash` pairs (hashes from `pnpm hash-password`)
+    CONSOLE_USERS: consoleUsersSchema,
+    // Signs the session cookie; changing it logs everybody out
+    CONSOLE_SESSION_SECRET: z
+      .string()
+      .min(32, { message: "CONSOLE_SESSION_SECRET precisa de 32 caracteres ou mais." }),
     API_MOCKING: z.enum(["enabled", "disabled"]).default("disabled"),
     // Optional: the hml API reference is the default (see src/constants/api-docs.ts)
     CUSTOMER_API_DOCS_URL: publicPageUrl.default(DEFAULT_API_DOCS_URLS.customer),
@@ -58,6 +65,8 @@ export const env = createEnv({
     CONSOLE_ADMIN_EMAIL: process.env.CONSOLE_ADMIN_EMAIL,
     CONSOLE_ADMIN_PASSWORD: process.env.CONSOLE_ADMIN_PASSWORD,
     CONSOLE_ADMIN_TOTP_SECRET: process.env.CONSOLE_ADMIN_TOTP_SECRET,
+    CONSOLE_USERS: process.env.CONSOLE_USERS,
+    CONSOLE_SESSION_SECRET: process.env.CONSOLE_SESSION_SECRET,
     API_MOCKING: process.env.API_MOCKING,
     CUSTOMER_API_DOCS_URL: process.env.CUSTOMER_API_DOCS_URL,
     DRIVER_API_DOCS_URL: process.env.DRIVER_API_DOCS_URL,

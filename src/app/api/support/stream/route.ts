@@ -1,4 +1,5 @@
 import { hubMessageFrame, SUPPORT_STREAM_HEARTBEAT_MS, supportHub } from "@/features/support";
+import { getConsoleUser, SESSION_REQUIRED_MESSAGE } from "@/lib/auth/console-session";
 
 // A stream per open page: never cached, never prerendered
 export const dynamic = "force-dynamic";
@@ -10,9 +11,13 @@ const RECONNECT_MS = 3_000;
  * Support events for the browser as Server-Sent Events: new conversations and messages pushed by
  * the admin API's `/support` gateway, plus the state of the server's link to it. The server holds
  * the WebSocket and the admin token; the page only gets the events. `no-transform` keeps the
- * response out of compression, which would hold the frames back.
+ * response out of compression, which would hold the frames back. The stream never calls the
+ * backend per request, so it checks the console session itself.
  */
-export function GET(request: Request): Response {
+export async function GET(request: Request): Promise<Response> {
+  if (!(await getConsoleUser())) {
+    return Response.json({ message: SESSION_REQUIRED_MESSAGE }, { status: 401 });
+  }
   const encoder = new TextEncoder();
   let stop = () => {};
 

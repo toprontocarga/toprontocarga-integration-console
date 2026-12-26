@@ -9,18 +9,19 @@ cd "$(dirname "$0")"
 # Pasta do Caddy do backend, montada no container como /etc/caddy
 BACKEND_DIR=/opt/toprontocarga
 CADDY_DIR="$BACKEND_DIR/caddy"
-USERS_FILE="$CADDY_DIR/console-users.caddy"
 SITE_FILE="$CADDY_DIR/sites/console.caddy"
 
 if [ ! -f .env ]; then
   echo "Falta o ficheiro .env em $(pwd) (ver deploy/README.md da consola)." >&2
   exit 1
 fi
-# Sem utilizadores, o site da consola faria falhar o Caddy de todas as APIs
-if [ ! -s "$USERS_FILE" ]; then
-  echo "Falta $USERS_FILE (utilizadores do basic_auth, ver deploy/README.md)." >&2
-  exit 1
-fi
+# Sem utilizadores a consola não arranca; avisar já, antes de puxar a imagem
+for name in CONSOLE_USERS CONSOLE_SESSION_SECRET; do
+  if ! grep -qE "^${name}=.+" .env; then
+    echo "Falta ${name} no .env da consola (ver deploy/README.md)." >&2
+    exit 1
+  fi
+done
 
 IMAGE_TAG="${1:-$(cat .release 2>/dev/null || echo hml)}"
 export IMAGE_TAG

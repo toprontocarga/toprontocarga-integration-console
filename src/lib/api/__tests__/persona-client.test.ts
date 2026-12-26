@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+import { authorizeConsoleCall } from "@/lib/auth/console-session";
 import { problem } from "@/tests/mocks/envelope";
 import { MOCK_PERSONAS } from "@/tests/mocks/mock-ids";
 import { server } from "@/tests/mocks/node";
@@ -21,6 +22,41 @@ async function captureError(promise: Promise<unknown>): Promise<ApiError> {
 }
 
 describe("personaRequest", () => {
+  it("never reaches the backend (nor issues tokens) without a console session", async () => {
+    const refused = new ApiError("A tua sessão na consola terminou. Entra de novo.", {
+      kind: "unauthenticated",
+      service: "driver",
+      path: "driver/status",
+      status: 401,
+    });
+    vi.mocked(authorizeConsoleCall).mockRejectedValueOnce(refused);
+    let requests = 0;
+    const count = () => {
+      requests += 1;
+    };
+    server.events.on("request:start", count);
+
+    try {
+      await expect(
+        personaRequest({
+          personaId: MOCK_PERSONAS.driver.userId,
+          as: "driver",
+          path: "driver/status",
+          method: "POST",
+          schema: statusSchema,
+        }),
+      ).rejects.toBe(refused);
+      expect(authorizeConsoleCall).toHaveBeenCalledWith({
+        service: "driver",
+        path: "driver/status",
+        method: "POST",
+      });
+      expect(requests).toBe(0);
+    } finally {
+      server.events.removeListener("request:start", count);
+    }
+  });
+
   it("calls the driver API as the persona, with a token issued on the server", async () => {
     let auth: string | null = null;
     server.use(

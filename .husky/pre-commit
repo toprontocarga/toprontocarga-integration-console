@@ -1,2 +1,3 @@
 #!/bin/sh
-npx lint-staged
+# Relative paths keep the eslint/prettier command under the Windows command line limit
+npx lint-staged --relative

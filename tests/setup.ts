@@ -81,6 +81,19 @@ vi.mock("next/cache", () => ({
   revalidateTag: vi.fn(),
 }));
 
+// Somebody is logged in to the console: the backend clients check it before every call.
+// lib/auth/__tests__/console-session.test.ts unmocks it to test the real thing.
+vi.mock("@/lib/auth/console-session", () => {
+  const user = { username: "backend", expiresAt: Date.now() + 12 * 60 * 60 * 1000 };
+  return {
+    SESSION_REQUIRED_MESSAGE: "A tua sessão na consola terminou. Entra de novo.",
+    getConsoleUser: vi.fn(async () => user),
+    authorizeConsoleCall: vi.fn(async () => user),
+    startConsoleSession: vi.fn(async () => {}),
+    endConsoleSession: vi.fn(async () => {}),
+  };
+});
+
 // Mock next/headers
 vi.mock("next/headers", () => ({
   headers: vi.fn(() => new Headers()),

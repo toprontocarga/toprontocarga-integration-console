@@ -19,10 +19,10 @@
 
 A consola **não tem lógica de negócio**. Chama as mesmas rotas que as apps e o backoffice usam, para que os estados que as apps veem sejam reais.
 
-## 2. Acesso: porque não há ecrã de login
+## 2. Acesso
 
-- **Quem usa a consola é a equipa, não utilizadores finais.** Não há contas próprias nem ecrã de login.
-- **O domínio de hml é público e a consola tem poderes de admin**, por isso o URL não pode ficar aberto. Proteção: `basic_auth` no Caddy do droplet de hml, com uma credencial por pessoa da equipa. Não há código na app.
+- **Quem usa a consola é a equipa, não utilizadores finais.** Há um utilizador por equipa (`equipa-cliente`, `equipa-motorista`, `backend`), definidos no env (`CONSOLE_USERS`), sem base de dados.
+- **O domínio de hml é público e a consola tem poderes de admin**, por isso o URL não pode ficar aberto. Proteção: ecrã de login da própria consola, com sessão num cookie assinado (12 h) e bloqueio após tentativas falhadas. Até 2026-12-25 era `basic_auth` no Caddy; passou a login para não aparecer o pedido do navegador e para os logs dizerem quem fez cada alteração.
 - **Por trás, o servidor da consola age com três identidades:**
   - uma **conta admin de serviço** `SUPER_ADMIN`: entra com 2FA por TOTP e gera o código sozinho a partir do segredo no env;
   - **personas de teste de cliente**, com tokens emitidos pelo `admin/dev/personas/:id/tokens`;
@@ -229,10 +229,10 @@ Seguem as references:
 
 ## 12. Decisões em aberto
 
-| #   | Decisão                                                  | Recomendação                                                                                         |
-| --- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| D1  | Nome do repositório                                      | `toprontocarga-integration-console`                                                                  |
-| D2  | Domínio                                                  | `consola.hml.toprontocarga.com`                                                                      |
-| D3  | Proteção do acesso                                       | `basic_auth` no Caddy, uma credencial por pessoa. Auth.js só se for preciso saber quem fez cada ação |
-| D4  | GPS a partir do separador ou bot no backend              | Separador na v1 (F5). O bot fica para depois do uso real                                             |
-| D5  | Mostrar os tokens das personas às equipas (para Postman) | Não na v1. A consola age pelas personas, e as equipas usam as suas próprias contas nas apps          |
+| #   | Decisão                                                  | Recomendação                                                                                                |
+| --- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| D1  | Nome do repositório                                      | `toprontocarga-integration-console`                                                                         |
+| D2  | Domínio                                                  | `consola.hml.toprontocarga.com`                                                                             |
+| D3  | Proteção do acesso                                       | Decidido a 2026-12-25: login da consola (`CONSOLE_USERS`, cookie assinado), em vez do `basic_auth` no Caddy |
+| D4  | GPS a partir do separador ou bot no backend              | Separador na v1 (F5). O bot fica para depois do uso real                                                    |
+| D5  | Mostrar os tokens das personas às equipas (para Postman) | Não na v1. A consola age pelas personas, e as equipas usam as suas próprias contas nas apps                 |

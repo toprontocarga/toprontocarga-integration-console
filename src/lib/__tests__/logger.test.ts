@@ -24,6 +24,15 @@ describe("logger", () => {
     expect((spy.mock.calls[0]![0] as { error: unknown }).error).toEqual({ value: "oops" });
   });
 
+  // Unlike `info`, `audit` is not muted when NODE_ENV is production (see write())
+  it("writes audit entries (who did what) through console.info", () => {
+    const spy = vi.spyOn(console, "info").mockImplementation(() => {});
+    logger.audit("Console login", { consoleUser: "backend" });
+    expect(spy).toHaveBeenCalledWith(
+      expect.objectContaining({ level: "audit", message: "Console login", consoleUser: "backend" }),
+    );
+  });
+
   it("routes warnings to console.warn", () => {
     const spy = vi.spyOn(console, "warn").mockImplementation(() => {});
     logger.warn("Careful");

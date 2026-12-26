@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setSupportSourceFactory, supportHub } from "@/features/support";
+import { getConsoleUser } from "@/lib/auth/console-session";
 import { MOCK_SUPPORT } from "@/tests/mocks/mock-ids";
 import { createMockSupportSource } from "@/tests/mocks/support-backend";
 import { GET } from "../route";
@@ -29,9 +30,20 @@ async function readUntil(
 }
 
 describe("GET /api/support/stream", () => {
+  it("answers 401 without a console session and does not join the hub", async () => {
+    vi.mocked(getConsoleUser).mockResolvedValueOnce(null);
+    const response = await GET(new Request("http://console.test/api/support/stream"));
+
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual({
+      message: "A tua sessão na consola terminou. Entra de novo.",
+    });
+    expect(supportHub().listenerCount).toBe(0);
+  });
+
   it("streams the state of the link and the events, never cached", async () => {
     const controller = new AbortController();
-    const response = GET(
+    const response = await GET(
       new Request("http://console.test/api/support/stream", { signal: controller.signal }),
     );
 
@@ -64,7 +76,7 @@ describe("GET /api/support/stream", () => {
 
   it("sends a heartbeat and lets go of the hub when the page cancels", async () => {
     vi.useFakeTimers();
-    const response = GET(new Request("http://console.test/api/support/stream"));
+    const response = await GET(new Request("http://console.test/api/support/stream"));
     const reader = response.body!.getReader();
     await readUntil(reader, (text) => text.includes("connecting"));
 

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     template: `%s · Consola ${env.NEXT_PUBLIC_ENVIRONMENT_LABEL}`,
   },
   description: "Ferramenta interna das equipas das apps de cliente e de motorista",
-  // Internal tool behind basic_auth: never indexed
+  // Internal tool behind a login: never indexed
   robots: { index: false, follow: false },
   icons: {
     icon: [{ url: "/icons/topronto.svg?v=2", type: "image/svg+xml" }, { url: "/favicon.ico?v=2" }],

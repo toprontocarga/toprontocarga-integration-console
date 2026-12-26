@@ -4,6 +4,7 @@ import { adminRequest } from "@/lib/api/admin-client";
 import { ApiError, isApiError } from "@/lib/api/errors";
 import { apiRequest, type ApiRequestOptions, type ApiResponse } from "@/lib/api/http-client";
 import { PersonaSessionManager, personaTokensSchema } from "@/lib/api/persona-session";
+import { authorizeConsoleCall } from "@/lib/auth/console-session";
 
 const personaIdSchema = z.guid();
 
@@ -37,14 +38,15 @@ export type PersonaRequestOptions<T> = Omit<ApiRequestOptions<T>, "service" | "a
 const ROLE_NAMES = { customer: "cliente", driver: "motorista" } as const;
 
 /**
- * Calls the customer or driver API as a test persona, through the same routes as the apps. The
- * tokens stay on the server. If the backend refuses the token (401), new tokens are issued and the
- * call is repeated once; a 401 means the route never ran.
+ * Calls the customer or driver API as a test persona, through the same routes as the apps, only
+ * for someone logged in to the console. The tokens stay on the server. If the backend refuses the
+ * token (401), new tokens are issued and the call is repeated once; a 401 means the route never ran.
  */
 export async function personaRequest<T>(
   options: PersonaRequestOptions<T>,
 ): Promise<ApiResponse<T>> {
   const { personaId, as, ...request } = options;
+  await authorizeConsoleCall({ service: as, path: request.path, method: request.method });
   const id = personaIdSchema.safeParse(personaId);
   if (!id.success) {
     throw new ApiError("O id da persona tem de ser um UUID.", {

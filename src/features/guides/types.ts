@@ -1,6 +1,6 @@
 import type { ApiDocsId } from "@/constants/api-docs";
 
-/** One guide per team, matching the basic_auth users of the hml console. */
+/** One guide per team, matching the console users of hml (`CONSOLE_USERS`). */
 export type GuideTeamId = "customer" | "driver";
 
 /** Console page a step points to: the link text is the page name as the menu shows it. */

@@ -8,7 +8,7 @@
 #
 # A consola entra na rede do backend (projeto toprontocarga-hml): fala com as APIs pelos nomes
 # dos serviços (http://admin-api:3005) e o Caddy do backend chega a ela como console:3000.
-# Não publica portas: só o Caddy, com basic_auth, a expõe.
+# Não publica portas: só o Caddy a expõe; o acesso é pelo login da consola (CONSOLE_USERS).
 
 name: toprontocarga-console
 
